@@ -6,6 +6,7 @@ import Icon from './Icon'
 
 const Ctx = createContext(null)
 const CLAVE = 'vetcan-carrito'
+const CLAVE_META = 'vetcan-carrito-meta'
 
 const maxPermitido = (p) => {
   if (!p || p.agotado) return 0
@@ -13,35 +14,91 @@ const maxPermitido = (p) => {
   return Math.min(99, Math.max(0, Math.floor(Number(p.stockQty) || 0)))
 }
 
+const leerJson = (k) => {
+  try {
+    return JSON.parse(localStorage.getItem(k) || '{}')
+  } catch {
+    return {}
+  }
+}
+
 export function CarritoProvider({ children }) {
   const [items, setItems] = useState({})
+  const [faltantes, setFaltantes] = useState([])
   const [abierto, setAbierto] = useState(false)
   const [avisoStock, setAvisoStock] = useState('')
-  const { productos } = useContenido()
+  const { productos, cargandoCatalogo } = useContenido()
 
   useEffect(() => {
-    try {
-      const guardado = JSON.parse(localStorage.getItem(CLAVE) || '{}')
-      // Solo se aceptan productos existentes y dentro de su stock disponible.
-      const limpio = {}
-      for (const [id, n] of Object.entries(guardado)) {
-        const prod = productos.find((p) => p.id === id)
-        const max = maxPermitido(prod)
-        if (prod && max > 0 && Number.isInteger(n) && n > 0) limpio[id] = Math.min(max, n)
-      }
-      setItems(limpio)
-    } catch {
-      /* almacenamiento no disponible */
-    }
-  }, [productos])
+    if (cargandoCatalogo) return
+    const guardado = leerJson(CLAVE)
+    const meta = leerJson(CLAVE_META)
+    const limpio = {}
+    const sinStock = []
+    const nuevaMeta = { ...meta }
+    let cambio = false
 
-  const guardar = (nuevo) => {
+    for (const [id, n] of Object.entries(guardado)) {
+      if (!Number.isInteger(n) || n <= 0) continue
+      const savedMeta = meta[id]
+      let prod = productos.find((p) => p.id === id)
+      if (!prod && savedMeta?.nombre) {
+        const nomNorm = savedMeta.nombre.trim().toLowerCase()
+        prod = productos.find((p) => p.nombre.trim().toLowerCase() === nomNorm)
+        if (prod && prod.id !== id) cambio = true
+      }
+      const max = maxPermitido(prod)
+      if (prod && max > 0) {
+        const qty = Math.min(max, n)
+        limpio[prod.id] = (limpio[prod.id] || 0) + qty
+        if (limpio[prod.id] > max) limpio[prod.id] = max
+        nuevaMeta[prod.id] = { nombre: prod.nombre, precio: prod.precio, foto: prod.foto, icono: prod.icono }
+      } else if (savedMeta?.nombre || prod) {
+        sinStock.push({
+          id,
+          qty: n,
+          nombre: prod?.nombre || savedMeta?.nombre || 'Producto',
+          precio: prod?.precio ?? savedMeta?.precio ?? 0,
+          foto: prod?.foto || savedMeta?.foto || '',
+          icono: prod?.icono || savedMeta?.icono || 'bowl',
+        })
+      }
+    }
+    setItems(limpio)
+    setFaltantes(sinStock)
+    if (cambio) {
+      const combinado = { ...limpio }
+      for (const f of sinStock) combinado[f.id] = f.qty
+      try {
+        localStorage.setItem(CLAVE, JSON.stringify(combinado))
+        localStorage.setItem(CLAVE_META, JSON.stringify(nuevaMeta))
+      } catch {
+        /* almacenamiento no disponible */
+      }
+    }
+  }, [productos, cargandoCatalogo])
+
+  const guardar = (nuevo, extraFaltantes = faltantes) => {
     setItems(nuevo)
+    const combinado = { ...nuevo }
+    for (const f of extraFaltantes) combinado[f.id] = f.qty
     try {
-      localStorage.setItem(CLAVE, JSON.stringify(nuevo))
+      localStorage.setItem(CLAVE, JSON.stringify(combinado))
+      const meta = leerJson(CLAVE_META)
+      for (const id of Object.keys(nuevo)) {
+        const prod = productos.find((p) => p.id === id)
+        if (prod) meta[id] = { nombre: prod.nombre, precio: prod.precio, foto: prod.foto, icono: prod.icono }
+      }
+      localStorage.setItem(CLAVE_META, JSON.stringify(meta))
     } catch {
       /* almacenamiento no disponible */
     }
+  }
+
+  const quitarFaltante = (id) => {
+    const rest = faltantes.filter((f) => f.id !== id)
+    setFaltantes(rest)
+    guardar(items, rest)
   }
 
   const agregar = (id) => {
@@ -78,10 +135,15 @@ export function CarritoProvider({ children }) {
     }
     guardar(nuevo)
   }
-  const cantidad = Object.values(items).reduce((a, b) => a + b, 0)
+  const cantidad = Object.values(items).reduce((a, b) => a + b, 0) + faltantes.reduce((a, b) => a + b.qty, 0)
+
+  const vaciarTodo = () => {
+    setFaltantes([])
+    guardar({}, [])
+  }
 
   return (
-    <Ctx.Provider value={{ items, agregar, cambiar, cantidad, abierto, setAbierto, avisoStock, maxPermitido, vaciar: () => guardar({}) }}>
+    <Ctx.Provider value={{ items, faltantes, quitarFaltante, agregar, cambiar, cantidad, abierto, setAbierto, avisoStock, maxPermitido, vaciar: vaciarTodo }}>
       {children}
     </Ctx.Provider>
   )
@@ -109,10 +171,11 @@ function CarritoThumb({ prod }) {
 }
 
 export function PanelCarrito() {
-  const { items, cambiar, abierto, setAbierto, avisoStock, maxPermitido } = useCarrito()
-  const { productos, precio, waLink, paginas, clinica } = useContenido()
+  const { items, faltantes, quitarFaltante, cambiar, abierto, setAbierto, avisoStock, maxPermitido } = useCarrito()
+  const { productos, precio, waLink, paginas, clinica, multiSede, sedeActiva } = useContenido()
   const lista = productos.filter((p) => items[p.id])
   const total = lista.reduce((s, p) => s + p.precio * items[p.id], 0)
+  const hayFaltantes = faltantes.length > 0
 
   useEffect(() => {
     if (!abierto) return
@@ -131,13 +194,16 @@ export function PanelCarrito() {
       <div className={`velo ${abierto ? 'on' : ''}`} onClick={() => setAbierto(false)} aria-hidden="true" />
       <aside className={`carrito ${abierto ? 'on' : ''}`} aria-label="Carrito" inert={!abierto}>
         <div className="carrito-top">
-          <h2>Tu carrito</h2>
+          <div>
+            <h2>Tu carrito</h2>
+            {multiSede && sedeActiva && <small className="carrito-sede-tag">Sede: {sedeActiva.name}</small>}
+          </div>
           <button className="icono-btn" onClick={() => setAbierto(false)} aria-label="Cerrar carrito">
             <Icon name="x" />
           </button>
         </div>
         {avisoStock && <p className="carrito-aviso" role="status">{avisoStock}</p>}
-        {lista.length === 0 ? (
+        {lista.length === 0 && !hayFaltantes ? (
           <div className="carrito-vacio">
             <Icon name="paw" size={40} />
             <span>Aún no agregas nada.</span>
@@ -180,17 +246,40 @@ export function PanelCarrito() {
                   </li>
                 )
               })}
+              {faltantes.map((f) => (
+                <li key={`falta-${f.id}`} className="carrito-item-falta">
+                  <CarritoThumb prod={f} />
+                  <span className="carrito-nom">
+                    {f.nombre}
+                    <small className="carrito-falta-txt">No disponible en {sedeActiva?.name || 'esta sede'}</small>
+                  </span>
+                  <button type="button" className="btn btn-secundario btn-chico" onClick={() => quitarFaltante(f.id)}>
+                    Quitar
+                  </button>
+                </li>
+              ))}
             </ul>
+            {hayFaltantes && (
+              <p className="carrito-aviso" role="alert">
+                En {sedeActiva?.name || 'esta sede'} no hay stock de algunos productos. Quítalos o cambia de sede para continuar.
+              </p>
+            )}
             <div className="carrito-total">
               <span>Total</span>
               <b>{precio(total)}</b>
             </div>
             {TIENDA_DEL_SISTEMA ? (
               <>
-                <Link className="btn btn-primario btn-ancho" to="/checkout" onClick={() => setAbierto(false)}>
-                  <span>Ir a pagar y elegir entrega</span>
-                  <Icon name="arrow" size={18} />
-                </Link>
+                {hayFaltantes ? (
+                  <button type="button" className="btn btn-primario btn-ancho" disabled>
+                    <span>Quita los productos sin stock en esta sede</span>
+                  </button>
+                ) : (
+                  <Link className="btn btn-primario btn-ancho" to="/checkout" onClick={() => setAbierto(false)}>
+                    <span>Ir a pagar y elegir entrega</span>
+                    <Icon name="arrow" size={18} />
+                  </Link>
+                )}
                 <a className="btn btn-secundario btn-ancho carrito-wa-alt" href={waLink(pedido)} target="_blank" rel="noopener noreferrer">
                   <span>O pedir por WhatsApp</span>
                   <Icon name="whatsapp" size={18} />

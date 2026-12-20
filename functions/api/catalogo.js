@@ -1,14 +1,23 @@
 import { SISTEMA_CLAVE, SISTEMA_URL, TIENDA_CODIGO, TIENDA_DEL_SISTEMA } from '../../src/ajustes.js'
 import { json } from '../../server/util.js'
+import { resolveSlug } from './tienda/_koravet.js'
 
 // GET /api/catalogo: lee los productos marcados para la web en KoraVet usando el secreto SISTEMA_CLAVE_WEB.
-export async function onRequestGet({ env }) {
+export async function onRequestGet({ request, env }) {
   if (!TIENDA_DEL_SISTEMA || !TIENDA_CODIGO) {
     return json({ items: [], source: 'static' })
   }
   const clave = env.SISTEMA_CLAVE_WEB
   if (!clave) {
     return json({ error: 'Falta la variable secreta SISTEMA_CLAVE_WEB en Cloudflare.' }, 403)
+  }
+
+  let slug = TIENDA_CODIGO
+  try {
+    const requestedSede = new URL(request.url).searchParams.get('sede')
+    slug = await resolveSlug(env, requestedSede)
+  } catch (e) {
+    return json({ error: e.message || 'Sede no válida.' }, 403)
   }
 
   const r = await fetch(`${SISTEMA_URL}/rest/v1/rpc/web_catalog`, {
@@ -18,7 +27,7 @@ export async function onRequestGet({ env }) {
       apikey: SISTEMA_CLAVE,
       authorization: `Bearer ${SISTEMA_CLAVE}`,
     },
-    body: JSON.stringify({ p_slug: TIENDA_CODIGO, p_token: clave }),
+    body: JSON.stringify({ p_slug: slug, p_token: clave }),
   })
   if (!r.ok) {
     return json({ error: 'No pudimos consultar el catálogo en KoraVet.' }, 502)

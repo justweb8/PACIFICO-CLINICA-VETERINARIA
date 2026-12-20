@@ -22,8 +22,34 @@ const conAyudas = (c) => ({
 
 const Ctx = createContext(conAyudas(base))
 
+const CLAVE_SEDE = 'vetcan-sede'
+
+const normalizarProductos = (items) =>
+  items
+    .filter((it) => (it.section || (it.type === 'service' ? 'servicios' : 'tienda')) === 'tienda')
+    .map((it) => {
+      const stockQty = it.stock_qty == null ? null : Math.max(0, Math.floor(Number(it.stock_qty) || 0))
+      return {
+        id: String(it.id),
+        nombre: it.name,
+        categoria: it.category || 'Productos',
+        precio: Number(it.price || 0),
+        precioOriginal: Number(it.regular_price ?? it.price ?? 0),
+        descuento: Number(it.discount_percent || 0),
+        foto: it.photoUrl || '',
+        icono: 'bowl',
+        descripcion: it.description || '',
+        top: Boolean(it.featured),
+        stockQty,
+        agotado: it.stock === 'out' || (stockQty !== null && stockQty <= 0),
+      }
+    })
+
 export function ContenidoProvider({ children }) {
   const [datos, setDatos] = useState(base)
+  const [sedes, setSedes] = useState([])
+  const [sedeSlug, setSedeSlug] = useState('')
+  const [cargandoCatalogo, setCargandoCatalogo] = useState(Boolean(TIENDA_DEL_SISTEMA))
 
   useEffect(() => {
     let vivo = true
@@ -36,39 +62,79 @@ export function ContenidoProvider({ children }) {
         .catch(() => {})
     }
     if (TIENDA_DEL_SISTEMA) {
-      fetch('/api/catalogo', { headers: { accept: 'application/json' } })
+      let guardada = ''
+      try {
+        guardada = localStorage.getItem(CLAVE_SEDE) || ''
+      } catch {
+        guardada = ''
+      }
+      fetch('/api/sedes', { headers: { accept: 'application/json' } })
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => {
+          if (!vivo) return
+          const lista = Array.isArray(d?.branches) ? d.branches : []
+          setSedes(lista)
+          const valida = lista.find((b) => b.slug === guardada)?.slug || d?.defaultSlug || lista[0]?.slug || ''
+          setSedeSlug(valida)
+          try {
+            if (valida) localStorage.setItem(CLAVE_SEDE, valida)
+          } catch {
+            /* almacenamiento no disponible */
+          }
+          const qs = valida ? `?sede=${encodeURIComponent(valida)}` : ''
+          return fetch(`/api/catalogo${qs}`, { headers: { accept: 'application/json' } })
+        })
+        .then((r) => (r && r.ok ? r.json() : null))
+        .then((d) => {
           if (!vivo || !Array.isArray(d?.items)) return
-          const vivos = d.items
-            .filter((it) => (it.section || (it.type === 'service' ? 'servicios' : 'tienda')) === 'tienda')
-            .map((it) => {
-              const stockQty = it.stock_qty == null ? null : Math.max(0, Math.floor(Number(it.stock_qty) || 0))
-              return {
-                id: String(it.id),
-                nombre: it.name,
-                categoria: it.category || 'Productos',
-                precio: Number(it.price || 0),
-                precioOriginal: Number(it.regular_price ?? it.price ?? 0),
-                descuento: Number(it.discount_percent || 0),
-                foto: it.photoUrl || '',
-                icono: 'bowl',
-                descripcion: it.description || '',
-                top: Boolean(it.featured),
-                stockQty,
-                agotado: it.stock === 'out' || (stockQty !== null && stockQty <= 0),
-              }
-            })
-          setDatos((prev) => ({ ...prev, productos: vivos }))
+          setDatos((prev) => ({ ...prev, productos: normalizarProductos(d.items) }))
         })
         .catch(() => {})
+        .finally(() => {
+          if (vivo) setCargandoCatalogo(false)
+        })
     }
     return () => {
       vivo = false
     }
   }, [])
 
-  const valor = useMemo(() => conAyudas(datos), [datos])
+  const cambiarSede = useMemo(
+    () => (nuevoSlug) => {
+      if (!nuevoSlug || nuevoSlug === sedeSlug) return
+      setSedeSlug(nuevoSlug)
+      try {
+        localStorage.setItem(CLAVE_SEDE, nuevoSlug)
+      } catch {
+        /* almacenamiento no disponible */
+      }
+      setCargandoCatalogo(true)
+      fetch(`/api/catalogo?sede=${encodeURIComponent(nuevoSlug)}`, { headers: { accept: 'application/json' } })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (Array.isArray(d?.items)) setDatos((prev) => ({ ...prev, productos: normalizarProductos(d.items) }))
+        })
+        .catch(() => {})
+        .finally(() => setCargandoCatalogo(false))
+    },
+    [sedeSlug],
+  )
+
+  const sedeActiva = useMemo(() => sedes.find((s) => s.slug === sedeSlug) || sedes[0] || null, [sedes, sedeSlug])
+  const multiSede = sedes.length > 1
+
+  const valor = useMemo(
+    () => ({
+      ...conAyudas(datos),
+      sedes,
+      sedeSlug,
+      sedeActiva,
+      multiSede,
+      cambiarSede,
+      cargandoCatalogo,
+    }),
+    [datos, sedes, sedeSlug, sedeActiva, multiSede, cambiarSede, cargandoCatalogo],
+  )
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>
 }
 

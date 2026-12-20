@@ -10,7 +10,7 @@ import { useCarrito } from '../components/Carrito'
 export function Component() {
   const { agregar, items, maxPermitido } = useCarrito()
   const c = useContenido()
-  const { precio, productos } = c
+  const { precio, productos, sedes, sedeSlug, multiSede, cambiarSede, cargandoCatalogo } = c
   const t = c.paginas.tienda
   const categorias = ['Todo', ...new Set(productos.map((p) => p.categoria))]
   const [cat, setCat] = useState('Todo')
@@ -22,6 +22,22 @@ export function Component() {
       <CabeceraPagina etiqueta={t.etiqueta} titulo={t.titulo} texto={t.texto} />
       <section className="seccion crema">
         <div className="contenedor">
+          {multiSede && (
+            <div className="sedes-bar" role="group" aria-label="Elige tu sede">
+              <span className="sedes-lbl">Elige tu sede:</span>
+              {sedes.map((s) => (
+                <button
+                  key={s.slug}
+                  type="button"
+                  className={`sede-btn ${s.slug === sedeSlug ? 'on' : ''}`}
+                  onClick={() => cambiarSede(s.slug)}
+                >
+                  <strong>{s.name}</strong>
+                  {s.address && <small>{s.address}</small>}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="filtros" role="tablist" aria-label="Categorías">
             {categorias.map((c) => (
               <button key={c} role="tab" aria-selected={cat === c} className={cat === c ? 'on' : ''} onClick={() => setCat(c)}>
@@ -34,6 +50,7 @@ export function Component() {
               </Link>
             )}
           </div>
+          {cargandoCatalogo && productos.length === 0 ? <p>Cargando productos de la sede...</p> : null}
           <div className="productos">
             {lista.map((p, i) => {
               const enCarrito = items[p.id] || 0

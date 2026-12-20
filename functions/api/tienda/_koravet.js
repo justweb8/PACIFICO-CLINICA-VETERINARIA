@@ -2,12 +2,7 @@ import { SISTEMA_CLAVE, SISTEMA_URL, TIENDA_CODIGO, TIENDA_DEL_SISTEMA } from '.
 
 const enc = new TextEncoder()
 
-export async function rpc(env, fn, body = {}, includeSecret = true) {
-  if (!TIENDA_DEL_SISTEMA || !TIENDA_CODIGO) throw new Error('La tienda conectada no está activa.')
-  const clave = env.SISTEMA_CLAVE_WEB
-  if (includeSecret && !clave) throw new Error('Falta la variable secreta SISTEMA_CLAVE_WEB en Cloudflare.')
-
-  const payload = includeSecret ? { p_slug: TIENDA_CODIGO, p_token: clave, ...body } : { p_slug: TIENDA_CODIGO, ...body }
+async function postRpc(fn, payload) {
   const res = await fetch(`${SISTEMA_URL}/rest/v1/rpc/${fn}`, {
     method: 'POST',
     headers: {
@@ -17,7 +12,6 @@ export async function rpc(env, fn, body = {}, includeSecret = true) {
     },
     body: JSON.stringify(payload),
   })
-
   const text = await res.text()
   let parsed = null
   try {
@@ -29,6 +23,31 @@ export async function rpc(env, fn, body = {}, includeSecret = true) {
     throw new Error(parsed?.message || parsed?.error || `Error KoraVet (${res.status})`)
   }
   return parsed
+}
+
+export async function listBranches(env) {
+  if (!TIENDA_DEL_SISTEMA || !TIENDA_CODIGO || !env.SISTEMA_CLAVE_WEB) return null
+  return postRpc('web_clinic_branches', { p_slug: TIENDA_CODIGO, p_token: env.SISTEMA_CLAVE_WEB })
+}
+
+export async function resolveSlug(env, requestedSlug) {
+  if (!TIENDA_DEL_SISTEMA || !TIENDA_CODIGO) throw new Error('La tienda conectada no está activa.')
+  const clean = String(requestedSlug || '').trim().toLowerCase()
+  if (!clean || clean === TIENDA_CODIGO.toLowerCase()) return TIENDA_CODIGO
+  const info = await listBranches(env)
+  const allowed = (info?.branches || []).find((b) => String(b.slug || '').toLowerCase() === clean)
+  if (!allowed) throw new Error('La sede seleccionada no pertenece a esta clínica.')
+  return allowed.slug
+}
+
+export async function rpc(env, fn, body = {}, includeSecret = true, requestedSlug = null) {
+  if (!TIENDA_DEL_SISTEMA || !TIENDA_CODIGO) throw new Error('La tienda conectada no está activa.')
+  const clave = env.SISTEMA_CLAVE_WEB
+  if (includeSecret && !clave) throw new Error('Falta la variable secreta SISTEMA_CLAVE_WEB en Cloudflare.')
+
+  const slug = await resolveSlug(env, requestedSlug)
+  const payload = includeSecret ? { p_slug: slug, p_token: clave, ...body } : { p_slug: slug, ...body }
+  return postRpc(fn, payload)
 }
 
 export async function hmacHex(secret, message) {

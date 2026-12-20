@@ -4,7 +4,8 @@ import { hmacHex, rpc, sendOrderEmail } from './_koravet.js'
 // POST /api/tienda/webhook: recibe notificaciones asíncronas IPN/Webhook de Culqi e Izipay.
 export async function onRequestPost({ request, env }) {
   try {
-    const runtime = await rpc(env, 'web_gateway_runtime')
+    const sede = new URL(request.url).searchParams.get('sede')
+    const runtime = await rpc(env, 'web_gateway_runtime', {}, true, sede)
     if (!runtime) return error('Tienda no configurada.', 403)
 
     const ct = request.headers.get('content-type') || ''
@@ -29,7 +30,7 @@ export async function onRequestPost({ request, env }) {
           p_gateway: 'izipay',
           p_reference: String(tx?.uuid || answer?.orderDetails?.orderId || 'IPN'),
           p_method_label: 'Izipay Webhook',
-        })
+        }, true, sede)
         await sendOrderEmail(env, request.url, runtime, confirmed).catch(() => {})
       }
       return json({ ok: true })
@@ -57,7 +58,7 @@ export async function onRequestPost({ request, env }) {
           p_gateway: 'culqi',
           p_reference: String(charge.id),
           p_method_label: 'Culqi Webhook',
-        })
+        }, true, sede)
         await sendOrderEmail(env, request.url, runtime, confirmed).catch(() => {})
       }
     } else if (chargeId && String(chargeId).startsWith('ord_') && runtime.culqi_secret_key) {
@@ -72,7 +73,7 @@ export async function onRequestPost({ request, env }) {
           p_gateway: 'culqi',
           p_reference: String(culqiOrd.id),
           p_method_label: 'Culqi Yape / Billetera',
-        })
+        }, true, sede)
         await sendOrderEmail(env, request.url, runtime, confirmed).catch(() => {})
       }
     }

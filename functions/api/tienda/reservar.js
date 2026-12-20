@@ -4,9 +4,10 @@ import { rpc } from './_koravet.js'
 // POST /api/tienda/reservar: reserva stock temporalmente en KoraVet y prepara sesión de pasarela (Culqi / Izipay).
 export async function onRequestPost({ request, env }) {
   try {
-    const payload = await request.json()
-    const order = await rpc(env, 'web_reserve_order', { p_payload: payload })
-    const runtime = await rpc(env, 'web_gateway_runtime')
+    const rawPayload = await request.json()
+    const { sedeSlug, ...payload } = rawPayload || {}
+    const order = await rpc(env, 'web_reserve_order', { p_payload: payload }, true, sedeSlug)
+    const runtime = await rpc(env, 'web_gateway_runtime', {}, true, sedeSlug)
 
     const provider = runtime?.gateway_provider || 'none'
     const mode = runtime?.gateway_mode || 'test'
@@ -32,7 +33,7 @@ export async function onRequestPost({ request, env }) {
       })
       const izJson = await izRes.json().catch(() => null)
       if (!izRes.ok || izJson?.status !== 'SUCCESS' || !izJson?.answer?.formToken) {
-        await rpc(env, 'web_cancel_pending_order', { p_order_id: order.id }).catch(() => {})
+        await rpc(env, 'web_cancel_pending_order', { p_order_id: order.id }, true, sedeSlug).catch(() => {})
         return error(izJson?.answer?.errorMessage || 'Izipay no pudo iniciar el formulario de pago.', 502)
       }
       return json({

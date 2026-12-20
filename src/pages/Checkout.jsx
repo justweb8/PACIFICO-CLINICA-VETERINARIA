@@ -36,8 +36,8 @@ const soloAlfanum = (v) => v.replace(/[^A-Za-zÁÉÍÓÚáéíóúÑñÜü0-9\s.
 
 export function Component() {
   const nav = useNavigate()
-  const { items, vaciar } = useCarrito()
-  const { precio, productos, clinica, waLink } = useContenido()
+  const { items, faltantes, quitarFaltante, vaciar } = useCarrito()
+  const { precio, productos, clinica, waLink, sedes, sedeSlug, sedeActiva, multiSede, cambiarSede } = useContenido()
 
   const lista = useMemo(() => productos.filter((p) => items[p.id]), [productos, items])
   const subtotal = useMemo(() => lista.reduce((s, p) => s + Number(p.precio) * items[p.id], 0), [lista, items])
@@ -71,7 +71,9 @@ export function Component() {
       setLoadingCfg(false)
       return
     }
-    fetch('/api/tienda/config', { headers: { accept: 'application/json' } })
+    setLoadingCfg(true)
+    const qs = sedeSlug ? `?sede=${encodeURIComponent(sedeSlug)}` : ''
+    fetch(`/api/tienda/config${qs}`, { headers: { accept: 'application/json' } })
       .then((r) => r.json().then((d) => ({ ok: r.ok, d })))
       .then(({ ok, d }) => {
         if (!ok) throw new Error(d?.error || 'No pudimos cargar opciones de entrega.')
@@ -81,12 +83,12 @@ export function Component() {
         setForm((prev) => ({
           ...prev,
           delivery_type: defDeliv,
-          delivery_zone_id: prev.delivery_zone_id || defZone,
+          delivery_zone_id: defZone,
         }))
       })
       .catch((e) => setErr(e.message))
       .finally(() => setLoadingCfg(false))
-  }, [])
+  }, [sedeSlug])
 
   const zonas = cfg?.delivery_zones || []
   const zonaUnica = zonas.length <= 1
@@ -133,7 +135,7 @@ export function Component() {
         fetch('/api/tienda/cancelar-reserva', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ orderId }),
+          body: JSON.stringify({ orderId, sedeSlug: sedeSlug || undefined }),
           keepalive: true,
         })
           .catch(() => {})
@@ -146,7 +148,7 @@ export function Component() {
     actualizar()
     const timer = setInterval(actualizar, 1000)
     return () => clearInterval(timer)
-  }, [reserva?.order?.id, reserva?.order?.reserved_until, cfg?.reserve_minutes])
+  }, [reserva?.order?.id, reserva?.order?.reserved_until, cfg?.reserve_minutes, sedeSlug])
 
   function formatoMinutero(secs) {
     const s = Math.max(0, Number(secs) || 0)
@@ -239,6 +241,7 @@ export function Component() {
           tokenId,
           card: tokenId ? undefined : { card_number: num, cvv, expiration_month: mes, expiration_year: anio },
           email: form.customer_email.trim(),
+          sedeSlug: sedeSlug || undefined,
         }),
       })
       const d = await r.json()
@@ -279,6 +282,7 @@ export function Component() {
             trackToken: resData.order.track_token,
             rawClientAnswer: paymentData.rawClientAnswer,
             krHash: paymentData.hash,
+            sedeSlug: sedeSlug || undefined,
           }),
         })
         const d = await r.json()
@@ -297,6 +301,9 @@ export function Component() {
 
   async function reservarYPagar(e) {
     e.preventDefault()
+    if (faltantes.length > 0) {
+      return setErr(`En ${sedeActiva?.name || 'esta sede'} no hay stock de ${faltantes.map((f) => f.nombre).join(', ')}. Quítalos o cambia de sede.`)
+    }
     if (lista.length === 0) return setErr('Tu carrito está vacío.')
     const nombreLimpio = soloLetras(form.customer_name).trim()
     if (nombreLimpio.length < 2) return setErr('Ingresa tu nombre completo (solo letras).')
@@ -314,7 +321,7 @@ export function Component() {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
-          p_items_ignored: null,
+          sedeSlug: sedeSlug || undefined,
           delivery_type: form.delivery_type,
           delivery_zone_id: zonaActiva?.id || null,
           delivery_address: form.delivery_type === 'delivery' ? form.delivery_address : null,
@@ -347,7 +354,7 @@ export function Component() {
     await fetch('/api/tienda/cancelar-reserva', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ orderId: reserva.order.id }),
+      body: JSON.stringify({ orderId: reserva.order.id, sedeSlug: sedeSlug || undefined }),
     }).catch(() => {})
     setReserva(null)
     setBusy(false)
@@ -368,7 +375,7 @@ export function Component() {
         <div className="contenedor">
           {loadingCfg ? (
             <p>Cargando opciones de pago y entrega...</p>
-          ) : lista.length === 0 ? (
+          ) : lista.length === 0 && faltantes.length === 0 ? (
             <div className="checkout-card">
               <h2>Tu carrito está vacío</h2>
               <p>Agrega productos de nuestra tienda para continuar con la compra.</p>
@@ -384,6 +391,44 @@ export function Component() {
                   <p className="checkout-badge">Modo Pruebas (Sandbox) · Sin cobros reales</p>
                 )}
                 {err && <p className="checkout-error" role="alert">{err}</p>}
+
+                {multiSede && (
+                  <div className="checkout-sedes">
+                    <h2>Sede de compra</h2>
+                    <div className="sedes-bar">
+                      {sedes.map((s) => (
+                        <button
+                          key={s.slug}
+                          type="button"
+                          disabled={Boolean(reserva)}
+                          className={`sede-btn ${s.slug === sedeSlug ? 'on' : ''}`}
+                          onClick={() => cambiarSede(s.slug)}
+                        >
+                          <strong>{s.name}</strong>
+                          {s.address && <small>{s.address}</small>}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {faltantes.length > 0 && (
+                  <div className="checkout-error" role="alert">
+                    <p style={{ margin: '0 0 8px' }}>
+                      En <strong>{sedeActiva?.name || 'esta sede'}</strong> no hay stock disponible de:
+                    </p>
+                    <ul className="checkout-faltantes">
+                      {faltantes.map((f) => (
+                        <li key={`cf-${f.id}`}>
+                          <span>{f.qty} × {f.nombre}</span>
+                          <button type="button" className="btn btn-secundario btn-chico" onClick={() => quitarFaltante(f.id)}>
+                            Quitar
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
 
                 <h2>1. Tus datos</h2>
                 <div className="campo-grid">
@@ -538,7 +583,7 @@ export function Component() {
                 {!reserva ? (
                   <div className="checkout-acciones">
                     {cfg?.gateway_provider !== 'none' ? (
-                      <button type="submit" className="btn btn-primario btn-ancho" disabled={busy}>
+                      <button type="submit" className="btn btn-primario btn-ancho" disabled={busy || faltantes.length > 0 || lista.length === 0}>
                         <span>{busy ? 'Reservando stock...' : `Continuar al pago · ${precio(total)}`}</span>
                         <Icon name="arrow" size={18} />
                       </button>
