@@ -52,6 +52,7 @@ export function Component() {
   const [pagoPaso, setPagoPaso] = useState(null) // null | 'procesando' | 'confirmado' | 'completado'
   const izipayRef = useRef(null)
   const expiradoRef = useRef(false)
+  const pagandoRef = useRef(false)
 
   const [form, setForm] = useState({
     customer_name: '',
@@ -181,6 +182,7 @@ export function Component() {
 
   async function pagarTarjetaCulqi(e) {
     e.preventDefault()
+    if (pagandoRef.current) return
     if (!reserva?.order?.id || !reserva?.publicKey) return
     const num = tarjeta.numero.replace(/\D/g, '')
     const cvv = tarjeta.cvv.replace(/\D/g, '')
@@ -192,6 +194,7 @@ export function Component() {
     if (!/^(0[1-9]|1[0-2])$/.test(mes) || anio.length !== 4) return setErr('Ingresa mes (MM) y año (AAAA) válidos.')
     if (cvv.length < 3 || cvv.length > 4) return setErr('Ingresa el código CVV (3 o 4 dígitos).')
 
+    pagandoRef.current = true
     setBusy(true)
     setErr('')
     setPagoPaso('procesando')
@@ -242,6 +245,7 @@ export function Component() {
       if (!r.ok || !d.ok) throw new Error(d?.error || 'El pago fue rechazado por Culqi.')
       await finalizarConModal(d.order)
     } catch (ex) {
+      pagandoRef.current = false
       setPagoPaso(null)
       setErr(ex.message)
     } finally {
@@ -260,6 +264,8 @@ export function Component() {
     if (!KR) throw new Error('El formulario de Izipay no cargó.')
     await KR.setFormToken(resData.formToken)
     KR.onSubmit(async (paymentData) => {
+      if (pagandoRef.current) return false
+      pagandoRef.current = true
       setBusy(true)
       setErr('')
       setPagoPaso('procesando')
@@ -279,6 +285,7 @@ export function Component() {
         if (!r.ok || !d.ok) throw new Error(d?.error || 'No se pudo aprobar el pago Izipay.')
         await finalizarConModal(d.order)
       } catch (e) {
+        pagandoRef.current = false
         setPagoPaso(null)
         setErr(e.message)
       } finally {
@@ -596,8 +603,8 @@ export function Component() {
                             />
                           </label>
                         </div>
-                        <button type="button" className="btn btn-primario btn-ancho" disabled={busy} onClick={(e) => void pagarTarjetaCulqi(e)}>
-                          <span>Pagar</span>
+                        <button type="button" className="btn btn-primario btn-ancho" disabled={busy || Boolean(pagoPaso)} onClick={(e) => void pagarTarjetaCulqi(e)}>
+                          <span>{busy || pagoPaso ? 'Procesando...' : 'Pagar'}</span>
                         </button>
                       </div>
                     )}
