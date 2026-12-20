@@ -296,11 +296,12 @@
       "icono": "steto",
       "nombre": "Consulta general",
       "corto": "Revisión completa de nariz a cola.",
-      "precio": 60,
+      "precio": 25,
       "descripcion": "Una revisión física completa: temperatura, corazón, pulmones, piel, ojos, oídos, boca y abdomen. Te explicamos lo que encontramos y te damos un plan claro.",
       "incluye": [
-        "Examen físico completo",
-        "Control de peso",
+        "Triaje médico",
+        "Exploración clínica del paciente",
+        "Anamnesis",
         "Plan de tratamiento por escrito",
         "Seguimiento por WhatsApp"
       ],
