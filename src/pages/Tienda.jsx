@@ -33,11 +33,19 @@ export function Component() {
                 <Tilt className="producto">
                   {p.top && <span className="prod-etq">Más vendido</span>}
                   {p.agotado && <span className="prod-etq prod-agotado">Agotado</span>}
+                  {!p.agotado && Number(p.descuento) > 0 && Number(p.precioOriginal) > Number(p.precio) && (
+                    <span className="prod-etq prod-desc">-{Number(p.descuento)}%</span>
+                  )}
                   <Foto src={p.foto} alt={p.nombre} icono={p.icono} className="prod-foto" />
                   <small>{p.categoria}</small>
                   <h2>{p.nombre}</h2>
                   <div className="prod-pie">
-                    <b>{precio(p.precio)}</b>
+                    <div className="prod-precios">
+                      {Number(p.descuento) > 0 && Number(p.precioOriginal) > Number(p.precio) && (
+                        <s>{precio(p.precioOriginal)}</s>
+                      )}
+                      <b>{precio(p.precio)}</b>
+                    </div>
                     <button className="btn btn-secundario btn-chico" disabled={p.agotado} onClick={() => agregar(p.id)}>
                       <span>{p.agotado ? 'Agotado' : 'Agregar'}</span>
                       {!p.agotado && <Icon name="plus" size={16} />}

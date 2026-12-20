@@ -1952,6 +1952,17 @@ textarea {
   font-size: 26px;
   color: var(--marino-osc);
 }
+.prod-precios {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.prod-precios s {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--texto-suave);
+}
 .prod-etq {
   position: absolute;
   top: 34px;
@@ -1966,6 +1977,11 @@ textarea {
 }
 .prod-agotado {
   background: #889494;
+}
+.prod-desc {
+  left: auto;
+  right: 34px;
+  background: #0d9466;
 }
 @media (max-width: 900px) {
   .productos {

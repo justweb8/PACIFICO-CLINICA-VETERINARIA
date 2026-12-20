@@ -14,3 +14,11 @@ export const LIBRO_ACTIVO = false
 // false: oculta Ofertas del menú, portada, pie y rutas públicas.
 // true:  vuelve a mostrar la sección Ofertas.
 export const OFERTAS_ACTIVO = false
+
+// Conexión opcional con la tienda de KoraVet (/api/catalogo en Cloudflare Pages).
+// false: usa los productos escritos en src/contenido.json.
+// true:  lee en vivo los productos, precios, descuentos web y stock desde KoraVet.
+export const TIENDA_DEL_SISTEMA = false
+export const TIENDA_CODIGO = ''
+export const SISTEMA_URL = 'https://jzizoibjocxuxxascdjt.supabase.co'
+export const SISTEMA_CLAVE = 'sb_publishable_mbK-2DSon6Zd0Nk_rtEf9w_QQhB2QHu'

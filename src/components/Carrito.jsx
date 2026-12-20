@@ -21,7 +21,7 @@ export function CarritoProvider({ children }) {
     } catch {
       /* almacenamiento no disponible */
     }
-  }, [])
+  }, [productos])
 
   const guardar = (nuevo) => {
     setItems(nuevo)

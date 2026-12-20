@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import base from './contenido.json'
 import { combinar } from './combinar'
-import { PANEL_ACTIVO } from './ajustes'
+import { PANEL_ACTIVO, TIENDA_DEL_SISTEMA } from './ajustes'
 
 // Todo el contenido de la página. Se edita desde el panel (/admin).
 // contenido.json es la copia con la que se construye el HTML (bueno para Google);
@@ -26,14 +26,39 @@ export function ContenidoProvider({ children }) {
   const [datos, setDatos] = useState(base)
 
   useEffect(() => {
-    if (!PANEL_ACTIVO) return
     let vivo = true
-    fetch('/api/contenido', { headers: { accept: 'application/json' } })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (vivo && d?.contenido && d.version > (base.version || 0)) setDatos({ ...combinar(base, d.contenido), version: d.version })
-      })
-      .catch(() => {})
+    if (PANEL_ACTIVO) {
+      fetch('/api/contenido', { headers: { accept: 'application/json' } })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (vivo && d?.contenido && d.version > (base.version || 0)) setDatos((prev) => ({ ...prev, ...combinar(base, d.contenido), version: d.version }))
+        })
+        .catch(() => {})
+    }
+    if (TIENDA_DEL_SISTEMA) {
+      fetch('/api/catalogo', { headers: { accept: 'application/json' } })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (!vivo || !Array.isArray(d?.items)) return
+          const vivos = d.items
+            .filter((it) => (it.section || (it.type === 'service' ? 'servicios' : 'tienda')) === 'tienda')
+            .map((it) => ({
+              id: String(it.id),
+              nombre: it.name,
+              categoria: it.category || 'Productos',
+              precio: Number(it.price || 0),
+              precioOriginal: Number(it.regular_price ?? it.price ?? 0),
+              descuento: Number(it.discount_percent || 0),
+              foto: it.photoUrl || '',
+              icono: 'bowl',
+              descripcion: it.description || '',
+              top: Boolean(it.featured),
+              agotado: it.stock === 'out',
+            }))
+          setDatos((prev) => ({ ...prev, productos: vivos }))
+        })
+        .catch(() => {})
+    }
     return () => {
       vivo = false
     }
