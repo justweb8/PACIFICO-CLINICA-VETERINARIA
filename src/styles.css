@@ -2368,6 +2368,116 @@ textarea {
   color: var(--marino-osc);
   margin: 6px 0 14px;
 }
+
+/* Modal bloqueante de procesamiento de pago */
+.pago-modal-velo {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  background: rgba(15, 32, 32, 0.72);
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.pago-modal {
+  width: min(440px, 100%);
+  background: #fff;
+  border-radius: 26px;
+  padding: 32px 26px;
+  text-align: center;
+  box-shadow: 0 24px 60px -16px rgba(15, 32, 32, 0.45);
+}
+.pago-modal h2 {
+  margin: 14px 0 18px;
+  font-size: 22px;
+  color: var(--marino-osc);
+}
+.pago-modal-icono {
+  width: 64px;
+  height: 64px;
+  margin-inline: auto;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #eef9f7;
+  color: var(--turquesa-osc);
+}
+.pago-modal-icono.ok {
+  background: #0d9466;
+  color: #fff;
+}
+.pago-spinner {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 3.5px solid #cce9e6;
+  border-top-color: var(--turquesa);
+  animation: pago-giro 0.8s linear infinite;
+}
+@keyframes pago-giro {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.pago-pasos {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 20px;
+  text-align: left;
+  display: grid;
+  gap: 10px;
+}
+.pago-pasos li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #f5f7f7;
+  color: var(--texto-suave);
+  font-size: 14px;
+  font-weight: 600;
+}
+.pago-pasos li.on {
+  background: #eef9f7;
+  color: var(--marino-osc);
+  border: 1px solid #bfe6e2;
+}
+.pago-pasos li.ok {
+  background: #ecfdf5;
+  color: #065f46;
+}
+.pago-paso-dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #dbe4e4;
+  color: var(--marino-osc);
+  font-size: 12px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.pago-pasos li.on .pago-paso-dot {
+  background: var(--turquesa);
+  color: #fff;
+}
+.pago-pasos li.ok .pago-paso-dot {
+  background: #0d9466;
+  color: #fff;
+}
+.pago-modal-aviso {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fef9c3;
+  color: #854d0e;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
 .pedido-head {
   display: flex;
   justify-content: space-between;

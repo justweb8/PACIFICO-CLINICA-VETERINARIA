@@ -49,6 +49,7 @@ export function Component() {
   const [reserva, setReserva] = useState(null) // { order, gateway, mode, publicKey, culqiOrderId, formToken, gatewayReady }
   const [tarjeta, setTarjeta] = useState({ numero: '', mes: '', anio: '', cvv: '' })
   const [segundosRestantes, setSegundosRestantes] = useState(null)
+  const [pagoPaso, setPagoPaso] = useState(null) // null | 'procesando' | 'confirmado' | 'completado'
   const izipayRef = useRef(null)
   const expiradoRef = useRef(false)
 
@@ -153,6 +154,31 @@ export function Component() {
     return `${mm}:${ss}`
   }
 
+  useEffect(() => {
+    if (!pagoPaso) return
+    const bloquearSalida = (ev) => {
+      ev.preventDefault()
+      ev.returnValue = ''
+    }
+    window.addEventListener('beforeunload', bloquearSalida)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('beforeunload', bloquearSalida)
+      document.body.style.overflow = ''
+    }
+  }, [pagoPaso])
+
+  const esperar = (ms) => new Promise((r) => setTimeout(r, ms))
+
+  async function finalizarConModal(ord) {
+    setPagoPaso('confirmado')
+    await esperar(750)
+    setPagoPaso('completado')
+    await esperar(900)
+    setPagoPaso(null)
+    irAPedido(ord)
+  }
+
   async function pagarTarjetaCulqi(e) {
     e.preventDefault()
     if (!reserva?.order?.id || !reserva?.publicKey) return
@@ -168,6 +194,7 @@ export function Component() {
 
     setBusy(true)
     setErr('')
+    setPagoPaso('procesando')
     try {
       let tokenId = null
       try {
@@ -213,8 +240,9 @@ export function Component() {
       })
       const d = await r.json()
       if (!r.ok || !d.ok) throw new Error(d?.error || 'El pago fue rechazado por Culqi.')
-      irAPedido(d.order)
+      await finalizarConModal(d.order)
     } catch (ex) {
+      setPagoPaso(null)
       setErr(ex.message)
     } finally {
       setBusy(false)
@@ -234,6 +262,7 @@ export function Component() {
     KR.onSubmit(async (paymentData) => {
       setBusy(true)
       setErr('')
+      setPagoPaso('procesando')
       try {
         const r = await fetch('/api/tienda/pagar-izipay', {
           method: 'POST',
@@ -248,8 +277,9 @@ export function Component() {
         })
         const d = await r.json()
         if (!r.ok || !d.ok) throw new Error(d?.error || 'No se pudo aprobar el pago Izipay.')
-        irAPedido(d.order)
+        await finalizarConModal(d.order)
       } catch (e) {
+        setPagoPaso(null)
         setErr(e.message)
       } finally {
         setBusy(false)
@@ -567,7 +597,7 @@ export function Component() {
                           </label>
                         </div>
                         <button type="button" className="btn btn-primario btn-ancho" disabled={busy} onClick={(e) => void pagarTarjetaCulqi(e)}>
-                          <span>{busy ? 'Procesando pago con Culqi...' : `Pagar ${precio(total)} con Culqi`}</span>
+                          <span>Pagar</span>
                         </button>
                       </div>
                     )}
@@ -629,6 +659,44 @@ export function Component() {
           )}
         </div>
       </section>
+
+      {pagoPaso && (
+        <div className="pago-modal-velo" role="dialog" aria-modal="true" aria-labelledby="pago-modal-titulo">
+          <div className="pago-modal">
+            <div className={`pago-modal-icono ${pagoPaso === 'completado' ? 'ok' : ''}`} aria-hidden="true">
+              {pagoPaso === 'completado' ? <Icon name="check" size={30} /> : <span className="pago-spinner" />}
+            </div>
+            <h2 id="pago-modal-titulo">
+              {pagoPaso === 'procesando'
+                ? 'Procesando el pago...'
+                : pagoPaso === 'confirmado'
+                  ? 'Pago confirmado'
+                  : 'Pago realizado correctamente'}
+            </h2>
+            <ol className="pago-pasos">
+              {[
+                { key: 'procesando', label: 'Procesando el pago' },
+                { key: 'confirmado', label: 'Pago confirmado' },
+                { key: 'completado', label: 'Pago realizado correctamente' },
+              ].map((paso, idx) => {
+                const pasoIdx = pagoPaso === 'procesando' ? 0 : pagoPaso === 'confirmado' ? 1 : 2
+                const estado = idx < pasoIdx || pagoPaso === 'completado' ? 'ok' : idx === pasoIdx ? 'on' : ''
+                return (
+                  <li key={paso.key} className={estado}>
+                    <span className="pago-paso-dot">
+                      {estado === 'ok' ? <Icon name="check" size={14} /> : idx + 1}
+                    </span>
+                    <span>{paso.label}</span>
+                  </li>
+                )
+              })}
+            </ol>
+            <p className="pago-modal-aviso">
+              No recargues ni actualices la página. Estamos procesando tu pago de forma segura.
+            </p>
+          </div>
+        </div>
+      )}
     </>
   )
 }
