@@ -118,7 +118,11 @@ export function Component() {
   function buscar(e) {
     e.preventDefault()
     const rawCode = codigoIn.trim().toUpperCase()
-    const cod = /^\d{1,6}$/.test(rawCode) ? `PED-${rawCode.padStart(4, '0')}` : rawCode
+    const cod = /^\d{1,4}$/.test(rawCode)
+      ? `PED-${rawCode.padStart(4, '0')}`
+      : /^[A-Z0-9]{6,12}$/.test(rawCode) && !rawCode.startsWith('PED-')
+        ? `PED-${rawCode}`
+        : rawCode
     if (!cod || !tokenIn.trim()) return
     setParams({ codigo: cod, t: tokenIn.trim() })
   }
@@ -158,7 +162,7 @@ export function Component() {
 
               <form className="checkout-card pedido-buscar" onSubmit={buscar}>
                 <h2>Consulta tu pedido</h2>
-                <p className="nota">Ingresa el código de tu compra (ej. <strong>PED-0029</strong>) y el número de celular con el que compraste.</p>
+                <p className="nota">Ingresa el código de tu compra (ej. <strong>PED-7K4M9Q</strong>) y el número de celular con el que compraste.</p>
                 <div className="campo-grid">
                   <label className="campo">
                     <span>Código de pedido *</span>
@@ -166,7 +170,7 @@ export function Component() {
                       required
                       value={codigoIn}
                       onChange={(e) => setCodigoIn(e.target.value.toUpperCase())}
-                      placeholder="Ej. PED-0029"
+                      placeholder="Ej. PED-7K4M9Q"
                     />
                   </label>
                   <label className="campo">
