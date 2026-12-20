@@ -4,8 +4,8 @@ import { rpc, sendOrderEmail, trackUrlFor } from './_koravet.js'
 // POST /api/tienda/pagar-culqi: ejecuta el cargo real en Culqi v2 (Pruebas o Producción) y confirma en KoraVet.
 export async function onRequestPost({ request, env }) {
   try {
-    const { orderId, orderCode, trackToken, tokenId, culqiOrderId, email } = await request.json()
-    if (!orderId || !orderCode || !trackToken || (!tokenId && !culqiOrderId)) {
+    const { orderId, orderCode, trackToken, tokenId: rawTokenId, card, culqiOrderId, email } = await request.json()
+    if (!orderId || !orderCode || !trackToken || (!rawTokenId && !culqiOrderId && !card)) {
       return error('Faltan datos del pago Culqi.', 400)
     }
 
@@ -18,7 +18,7 @@ export async function onRequestPost({ request, env }) {
     const runtime = await rpc(env, 'web_gateway_runtime')
     if (!runtime?.culqi_secret_key) return error('Falta la llave secreta de Culqi en KoraVet.', 400)
 
-    if (culqiOrderId && !tokenId) {
+    if (culqiOrderId && !rawTokenId && !card) {
       const ordRes = await fetch(`https://api.culqi.com/v2/orders/${encodeURIComponent(culqiOrderId)}`, {
         headers: { authorization: `Bearer ${runtime.culqi_secret_key}` },
       })
@@ -34,6 +34,30 @@ export async function onRequestPost({ request, env }) {
       })
       const emailResult = await sendOrderEmail(env, request.url, runtime, confirmed).catch(() => ({ sent: false }))
       return json({ ok: true, order: confirmed, trackUrl: trackUrlFor(request.url, confirmed), email: emailResult })
+    }
+
+    let tokenId = rawTokenId
+    if (!tokenId && card) {
+      if (!runtime.culqi_public_key) return error('Falta la llave pública de Culqi en KoraVet.', 400)
+      const tokRes = await fetch('https://secure.culqi.com/v2/tokens', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          authorization: `Bearer ${runtime.culqi_public_key}`,
+        },
+        body: JSON.stringify({
+          card_number: String(card.card_number || '').replace(/\D/g, ''),
+          cvv: String(card.cvv || '').replace(/\D/g, ''),
+          expiration_month: String(card.expiration_month || '').padStart(2, '0'),
+          expiration_year: String(card.expiration_year || ''),
+          email: email || tracked.customer_email || 'cliente@correo.com',
+        }),
+      })
+      const tokJson = await tokRes.json().catch(() => null)
+      if (!tokRes.ok || !tokJson?.id) {
+        return error(tokJson?.user_message || tokJson?.merchant_message || 'Culqi rechazó los datos de la tarjeta.', 400)
+      }
+      tokenId = tokJson.id
     }
 
     const culqiRes = await fetch('https://api.culqi.com/v2/charges', {

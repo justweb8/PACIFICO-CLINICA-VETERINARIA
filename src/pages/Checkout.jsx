@@ -41,8 +41,11 @@ export function Component() {
   const [loadingCfg, setLoadingCfg] = useState(true)
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
-  const [reserva, setReserva] = useState(null) // { order, gateway, mode, publicKey, formToken, gatewayReady }
+  const [reserva, setReserva] = useState(null) // { order, gateway, mode, publicKey, culqiOrderId, formToken, gatewayReady }
+  const [tarjeta, setTarjeta] = useState({ numero: '', mes: '', anio: '', cvv: '' })
+  const [segundosRestantes, setSegundosRestantes] = useState(null)
   const izipayRef = useRef(null)
+  const expiradoRef = useRef(false)
 
   const [form, setForm] = useState({
     customer_name: '',
@@ -94,107 +97,113 @@ export function Component() {
     nav(`/pedido?codigo=${encodeURIComponent(ord.order_code)}&t=${encodeURIComponent(ord.track_token)}`)
   }
 
-  async function iniciarCulqi(resData) {
-    await loadScript('https://js.culqi.com/checkout-js')
-    const Ctor = window.CulqiCheckout
-    const pm = resData.culqiOrderId
-      ? { tarjeta: true, yape: true, billetera: true, bancaMovil: false, agente: false, cuotealo: false }
-      : { tarjeta: true, yape: false, billetera: false, bancaMovil: false, agente: false, cuotealo: false }
+  useEffect(() => {
+    const orderId = reserva?.order?.id
+    if (!orderId) {
+      setSegundosRestantes(null)
+      expiradoRef.current = false
+      return
+    }
+    const mins = Number(cfg?.reserve_minutes) || 10
+    const parsedExp = Date.parse(reserva.order.reserved_until || '')
+    const expiresAt = Number.isFinite(parsedExp) && parsedExp > Date.now() ? parsedExp : Date.now() + mins * 60_000
 
-    const settings = {
-      title: clinica.nombre,
-      currency: 'PEN',
-      amount: Math.round(Number(resData.order.total) * 100),
-      ...(resData.culqiOrderId ? { order: resData.culqiOrderId } : {}),
-    }
-    const client = {
-      email: form.customer_email.trim(),
-    }
-    const options = {
-      lang: 'auto',
-      installments: false,
-      modal: true,
-      paymentMethods: pm,
-      paymentMethodsSort: Object.keys(pm),
-    }
-
-    let instance = null
-    if (Ctor) {
-      instance = new Ctor(resData.publicKey, {
-        settings,
-        client,
-        options,
-        appearance: { theme: 'default', menuType: 'sidebar' },
-      })
-    } else if (window.Culqi) {
-      window.Culqi.publicKey = resData.publicKey
-      window.Culqi.settings(settings)
-      window.Culqi.options(options)
-      instance = window.Culqi
-    } else {
-      throw new Error('Culqi no cargó correctamente.')
-    }
-
-    const handleCulqiAction = async () => {
-      const C = instance
-      if (C.token) {
-        setBusy(true)
-        setErr('')
-        try {
-          const r = await fetch('/api/tienda/pagar-culqi', {
-            method: 'POST',
-            headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({
-              orderId: resData.order.id,
-              orderCode: resData.order.order_code,
-              trackToken: resData.order.track_token,
-              tokenId: C.token.id,
-              email: form.customer_email,
-            }),
+    const actualizar = () => {
+      const rest = Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000))
+      setSegundosRestantes(rest)
+      if (rest === 0 && !expiradoRef.current) {
+        expiradoRef.current = true
+        fetch('/api/tienda/cancelar-reserva', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ orderId }),
+          keepalive: true,
+        })
+          .catch(() => {})
+          .finally(() => {
+            window.location.reload()
           })
-          const d = await r.json()
-          if (!r.ok || !d.ok) throw new Error(d?.error || 'El pago fue rechazado.')
-          C.close?.()
-          irAPedido(d.order)
-        } catch (e) {
-          setErr(e.message)
-          setReserva(null)
-        } finally {
-          setBusy(false)
-        }
-      } else if (C.order) {
-        if (C.order.state === 'paid') {
-          setBusy(true)
-          setErr('')
-          try {
-            const r = await fetch('/api/tienda/pagar-culqi', {
-              method: 'POST',
-              headers: { 'content-type': 'application/json' },
-              body: JSON.stringify({
-                orderId: resData.order.id,
-                orderCode: resData.order.order_code,
-                trackToken: resData.order.track_token,
-                culqiOrderId: C.order.id,
-              }),
-            })
-            const d = await r.json()
-            if (!r.ok || !d.ok) throw new Error(d?.error || 'No se pudo confirmar la orden Culqi.')
-            C.close?.()
-            irAPedido(d.order)
-          } catch (e) {
-            setErr(e.message)
-          } finally {
-            setBusy(false)
-          }
-        }
-      } else if (C.error) {
-        setErr(C.error.user_message || C.error.merchant_message || 'Error en Culqi.')
       }
     }
 
-    instance.culqi = handleCulqiAction
-    window.culqi = handleCulqiAction
-    instance.open()
+    actualizar()
+    const timer = setInterval(actualizar, 1000)
+    return () => clearInterval(timer)
+  }, [reserva?.order?.id, reserva?.order?.reserved_until, cfg?.reserve_minutes])
+
+  function formatoMinutero(secs) {
+    const s = Math.max(0, Number(secs) || 0)
+    const mm = String(Math.floor(s / 60)).padStart(2, '0')
+    const ss = String(s % 60).padStart(2, '0')
+    return `${mm}:${ss}`
+  }
+
+  async function pagarTarjetaCulqi(e) {
+    e.preventDefault()
+    if (!reserva?.order?.id || !reserva?.publicKey) return
+    const num = tarjeta.numero.replace(/\D/g, '')
+    const cvv = tarjeta.cvv.replace(/\D/g, '')
+    const mes = tarjeta.mes.replace(/\D/g, '').padStart(2, '0')
+    let anio = tarjeta.anio.replace(/\D/g, '')
+    if (anio.length === 2) anio = `20${anio}`
+
+    if (num.length < 13 || num.length > 16) return setErr('Ingresa un número de tarjeta válido (13 a 16 dígitos).')
+    if (!/^(0[1-9]|1[0-2])$/.test(mes) || anio.length !== 4) return setErr('Ingresa mes (MM) y año (AAAA) válidos.')
+    if (cvv.length < 3 || cvv.length > 4) return setErr('Ingresa el código CVV (3 o 4 dígitos).')
+
+    setBusy(true)
+    setErr('')
+    try {
+      let tokenId = null
+      try {
+        const tokRes = await fetch('https://secure.culqi.com/v2/tokens', {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json',
+            authorization: `Bearer ${reserva.publicKey}`,
+          },
+          body: JSON.stringify({
+            card_number: num,
+            cvv,
+            expiration_month: mes,
+            expiration_year: anio,
+            email: form.customer_email.trim(),
+          }),
+        })
+        const tokJson = await tokRes.json().catch(() => null)
+        if (!tokRes.ok || !tokJson?.id) {
+          throw new Error(tokJson?.user_message || tokJson?.merchant_message || 'Culqi no aceptó los datos de la tarjeta.')
+        }
+        tokenId = tokJson.id
+      } catch (directErr) {
+        // Si el navegador bloquea CORS en local, enviamos los datos al proxy /api/tienda/pagar-culqi solo si hace falta
+        if (directErr instanceof TypeError) {
+          tokenId = null
+        } else {
+          throw directErr
+        }
+      }
+
+      const r = await fetch('/api/tienda/pagar-culqi', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          orderId: reserva.order.id,
+          orderCode: reserva.order.order_code,
+          trackToken: reserva.order.track_token,
+          tokenId,
+          card: tokenId ? undefined : { card_number: num, cvv, expiration_month: mes, expiration_year: anio },
+          email: form.customer_email.trim(),
+        }),
+      })
+      const d = await r.json()
+      if (!r.ok || !d.ok) throw new Error(d?.error || 'El pago fue rechazado por Culqi.')
+      irAPedido(d.order)
+    } catch (ex) {
+      setErr(ex.message)
+    } finally {
+      setBusy(false)
+    }
   }
 
   async function iniciarIzipay(resData) {
@@ -263,9 +272,7 @@ export function Component() {
       const d = await r.json()
       if (!r.ok) throw new Error(d?.error || 'No pudimos reservar tu stock.')
       setReserva(d)
-      if (d.gatewayReady && d.gateway === 'culqi') {
-        await iniciarCulqi(d)
-      } else if (d.gatewayReady && d.gateway === 'izipay') {
+      if (d.gatewayReady && d.gateway === 'izipay') {
         await iniciarIzipay(d)
       }
     } catch (ex) {
@@ -484,12 +491,7 @@ export function Component() {
                   </div>
                 ) : (
                   <div className="checkout-pago-box">
-                    <h3>
-                      Stock reservado · Pedido {reserva.order.order_code}
-                    </h3>
-                    <p className="nota">
-                      Tu stock queda apartado por {cfg?.reserve_minutes || 10} minutos mientras completas el pago.
-                    </p>
+                    <h3>Completa tu pago · {reserva.order.order_code}</h3>
 
                     {reserva.gatewayReady && reserva.gateway === 'izipay' && (
                       <div ref={izipayRef} className="izipay-wrap">
@@ -498,9 +500,53 @@ export function Component() {
                     )}
 
                     {reserva.gatewayReady && reserva.gateway === 'culqi' && (
-                      <button type="button" className="btn btn-primario btn-ancho" disabled={busy} onClick={() => void iniciarCulqi(reserva)}>
-                        <span>{busy ? 'Procesando...' : `Abrir Culqi para pagar ${precio(total)}`}</span>
-                      </button>
+                      <div className="culqi-card-box">
+                        <div className="campo-grid">
+                          <label className="campo campo-full">
+                            <span>Número de tarjeta (Culqi {reserva.mode === 'test' ? 'Pruebas' : ''})</span>
+                            <input
+                              inputMode="numeric"
+                              autoComplete="cc-number"
+                              value={tarjeta.numero}
+                              onChange={(e) => setTarjeta({ ...tarjeta, numero: e.target.value })}
+                              placeholder={reserva.mode === 'test' ? 'Prueba Visa Culqi: 4111 1111 1111 1111' : '0000 0000 0000 0000'}
+                            />
+                          </label>
+                          <label className="campo">
+                            <span>Mes vencimiento (MM)</span>
+                            <input
+                              inputMode="numeric"
+                              maxLength={2}
+                              value={tarjeta.mes}
+                              onChange={(e) => setTarjeta({ ...tarjeta, mes: e.target.value })}
+                              placeholder="12"
+                            />
+                          </label>
+                          <label className="campo">
+                            <span>Año vencimiento (AAAA)</span>
+                            <input
+                              inputMode="numeric"
+                              maxLength={4}
+                              value={tarjeta.anio}
+                              onChange={(e) => setTarjeta({ ...tarjeta, anio: e.target.value })}
+                              placeholder="2030"
+                            />
+                          </label>
+                          <label className="campo">
+                            <span>CVV</span>
+                            <input
+                              inputMode="numeric"
+                              maxLength={4}
+                              value={tarjeta.cvv}
+                              onChange={(e) => setTarjeta({ ...tarjeta, cvv: e.target.value })}
+                              placeholder="123"
+                            />
+                          </label>
+                        </div>
+                        <button type="button" className="btn btn-primario btn-ancho" disabled={busy} onClick={(e) => void pagarTarjetaCulqi(e)}>
+                          <span>{busy ? 'Procesando pago con Culqi...' : `Pagar ${precio(total)} con Culqi`}</span>
+                        </button>
+                      </div>
                     )}
 
                     {reserva.mode === 'test' && (
@@ -530,6 +576,15 @@ export function Component() {
               </form>
 
               <aside className="resumen-box">
+                {reserva && segundosRestantes !== null && (
+                  <div className={`resumen-timer ${segundosRestantes <= 120 ? 'urgente' : ''}`} role="timer" aria-live="polite">
+                    <div>
+                      <strong>Stock reservado · {reserva.order.order_code}</strong>
+                      <small>Completa tu pago antes de que expire el tiempo.</small>
+                    </div>
+                    <span className="resumen-timer-reloj">{formatoMinutero(segundosRestantes)}</span>
+                  </div>
+                )}
                 <h2>Resumen</h2>
                 <ul>
                   {lista.map((p) => (
