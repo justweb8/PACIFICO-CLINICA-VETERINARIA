@@ -343,11 +343,11 @@
       "icono": "vaccine",
       "nombre": "Vacunación",
       "corto": "Calendario de vacunas para cachorros y adultos.",
-      "precio": 50,
+      "precio": 45,
       "descripcion": "Armamos el calendario de vacunas según la edad y el estilo de vida de tu mascota, y te avisamos cuando toque el siguiente refuerzo.",
       "incluye": [
         "Revisión antes de vacunar",
-        "Vacunas polivalente y antirrábica",
+        "Vacuna polivalente",
         "Carnet de vacunación",
         "Recordatorio del refuerzo"
       ],
