@@ -82,14 +82,16 @@ export function Component() {
   }, [])
 
   const zonas = cfg?.delivery_zones || []
+  const zonaUnica = zonas.length <= 1
   const zonaActiva = zonas.find((z) => z.id === form.delivery_zone_id) || zonas[0]
   const freeMin = cfg?.free_delivery_min != null ? Number(cfg.free_delivery_min) : null
+  const deliveryBaseFee = zonaActiva?.fee != null ? Number(zonaActiva.fee) : 5
   const deliveryFee =
     form.delivery_type !== 'delivery'
       ? 0
       : freeMin != null && subtotal >= freeMin
         ? 0
-        : Number(zonaActiva?.fee || 0)
+        : deliveryBaseFee
   const total = Math.round((subtotal + deliveryFee) * 100) / 100
 
   function irAPedido(ord) {
@@ -399,11 +401,16 @@ export function Component() {
                         onChange={() => setForm({ ...form, delivery_type: 'delivery' })}
                       />
                       <div>
-                        <strong>Delivery solo en {cfg?.delivery_city || 'Jaén'}</strong>
+                        <strong>
+                          Delivery solo en {cfg?.delivery_city || 'Jaén'}
+                          {zonaUnica ? ` · ${precio(deliveryBaseFee)}` : ''}
+                        </strong>
                         <small>
                           {freeMin != null && subtotal >= freeMin
                             ? `Envío gratis por compras desde ${precio(freeMin)}`
-                            : `Desde ${precio(zonas[0]?.fee || 5)} · Cobertura urbana en Jaén`}
+                            : zonaUnica
+                              ? `Precio fijo para todo ${cfg?.delivery_city || 'Jaén'} (solo ${cfg?.delivery_city || 'Jaén'})`
+                              : `Desde ${precio(zonas[0]?.fee ?? 5)} · Cobertura urbana en ${cfg?.delivery_city || 'Jaén'}`}
                         </small>
                       </div>
                     </label>
@@ -412,7 +419,7 @@ export function Component() {
 
                 {form.delivery_type === 'delivery' && (
                   <div className="campo-grid">
-                    {zonas.length > 0 && (
+                    {zonas.length > 1 && (
                       <label className="campo">
                         <span>Zona en {cfg?.delivery_city || 'Jaén'} *</span>
                         <select
@@ -428,7 +435,7 @@ export function Component() {
                         </select>
                       </label>
                     )}
-                    <label className="campo">
+                    <label className={`campo ${zonaUnica ? 'campo-full' : ''}`}>
                       <span>Dirección exacta en {cfg?.delivery_city || 'Jaén'} *</span>
                       <input
                         required
@@ -564,7 +571,13 @@ export function Component() {
                   <span>{precio(subtotal)}</span>
                 </div>
                 <div className="resumen-linea">
-                  <span>{form.delivery_type === 'delivery' ? `Delivery (${zonaActiva?.name || 'Jaén'})` : 'Recojo en clínica'}</span>
+                  <span>
+                    {form.delivery_type === 'delivery'
+                      ? zonaUnica
+                        ? `Delivery (Todo ${cfg?.delivery_city || 'Jaén'})`
+                        : `Delivery (${zonaActiva?.name || 'Jaén'})`
+                      : 'Recojo en clínica'}
+                  </span>
                   <span>{deliveryFee === 0 ? 'Gratis' : precio(deliveryFee)}</span>
                 </div>
                 <div className="resumen-total">
