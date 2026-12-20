@@ -1,0 +1,1588 @@
+{
+  "version": 0,
+  "sitio": {
+    "url": "https://vetcan.pages.dev"
+  },
+  "clinica": {
+    "nombre": "VetCan",
+    "lema": "Clínica Veterinaria & Spa",
+    "descripcion": "Clínica veterinaria en Jaén, Cajamarca, para perros y gatos: consultas, vacunas, cirugía y esterilización, rayos X, ecografía, laboratorio, hospitalización y urgencias 24 horas. También baño y corte en nuestro spa.",
+    "telefono": "939 857 490",
+    "telefonoUrgencias": "939 857 490",
+    "whatsapp": "51939857490",
+    "email": "clinivetcan@gmail.com",
+    "direccion": "Calle Marañón 320, parte alta (ex clínica municipal)",
+    "distrito": "Jaén",
+    "ciudad": "Cajamarca",
+    "pais": "PE",
+    "moneda": "S/",
+    "desde": 2018,
+    "calificacion": 4.8,
+    "logoIcono": "/logo-icon.png",
+    "logoTexto": "/logo-text.png",
+    "horario": [
+      {
+        "dias": "Lunes a sábado",
+        "horas": "8:00 a 20:00",
+        "schema": "Mo-Sa 08:00-20:00"
+      },
+      {
+        "dias": "Domingo",
+        "horas": "Solo urgencias",
+        "schema": ""
+      }
+    ],
+    "redes": [
+      {
+        "red": "facebook",
+        "url": "https://www.facebook.com/VetCanJaen"
+      },
+      {
+        "red": "instagram",
+        "url": "https://www.instagram.com/vetcan.clinicaveterinaria/"
+      },
+      {
+        "red": "tiktok",
+        "url": "https://www.tiktok.com/@vetcan.21"
+      }
+    ],
+    "mapa": "Calle Marañón 320, Jaén, Cajamarca, Perú",
+    "codigoPostal": "06801",
+    "zonas": [
+      "Jaén",
+      "Fila Alta",
+      "Bellavista",
+      "Las Pirias",
+      "San Ignacio",
+      "Pucará",
+      "Chontalí",
+      "Huabal"
+    ],
+    "geo": {
+      "lat": "-5.7152742",
+      "lng": "-78.8052428"
+    },
+    "otrosNombres": [
+      "VET CAN SPA & CLÍNICA VETERINARIA",
+      "Clínica Veterinaria Vet Can"
+    ],
+    "google": {
+      "maps": "https://www.google.com/maps?cid=13838737753294135510",
+      "resenas": 68,
+      "resenar": ""
+    }
+  },
+  "inicio": {
+    "insignia": "",
+    "titulo": [
+      "Prevenir.",
+      "Curar.",
+      "Consentir."
+    ],
+    "texto": "Clínica veterinaria en Jaén para perros y gatos: consultas, cirugía, diagnóstico por imágenes, laboratorio y hospitalización, con urgencias las 24 horas. Y cuando toca baño, nuestro spa lo deja impecable.",
+    "botonPrincipal": "Agendar cita",
+    "botonSecundario": "Ver servicios",
+    "mascota": {
+      "foto": "/img/perro-1400.webp",
+      "fotoMovil": "/img/perro-820.webp",
+      "alt": "Golden Retriever sentado, sonriendo, con el pelo dorado",
+      "ancho": 759,
+      "alto": 1400,
+      "parpadeo": true,
+      "ojoIzq": [
+        0.56,
+        0.055,
+        0.032,
+        0.011
+      ],
+      "ojoDer": [
+        0.744,
+        0.054,
+        0.017,
+        0.01
+      ],
+      "pista": "Pasa la secadora por el perrito",
+      "pistaMovil": "Desliza el dedo sobre el perrito",
+      "cuello": 0.28
+    },
+    "pilares": [
+      {
+        "icono": "steto",
+        "titulo": "Médicos veterinarios colegiados",
+        "texto": "Medicina interna, cirugía, dermatología, felinos y urgencias, cada caso con el especialista indicado."
+      },
+      {
+        "icono": "micro",
+        "titulo": "Diagnóstico en el mismo lugar",
+        "texto": "Laboratorio, rayos X digitales y ecografía: resultados el mismo día, sin ir a otra clínica."
+      },
+      {
+        "icono": "clock",
+        "titulo": "Urgencias 24 h",
+        "texto": "Un veterinario de guardia todos los días del año, con quirófano y hospitalización listos."
+      },
+      {
+        "icono": "heart",
+        "titulo": "Trato sin estrés",
+        "texto": "Manejo amable, sala exclusiva para gatos y explicaciones claras en cada paso."
+      }
+    ],
+    "fundadorSobretitulo": "Conoce a nuestro fundador",
+    "fundadorBoton": "Conoce al equipo",
+    "mvvSobretitulo": "Quiénes somos",
+    "mvvTitulo": "Misión, visión y valores",
+    "instSobretitulo": "Lo que tenemos",
+    "instTitulo": "Nuestras instalaciones",
+    "instTexto": "Equipamiento de clínica completa en un solo lugar, para diagnosticar y tratar a tiempo sin trasladar a tu mascota.",
+    "instalaciones": [
+      {
+        "titulo": "Quirófano",
+        "texto": "Ambiente estéril, anestesia inhalatoria y monitoreo de corazón, oxígeno y temperatura.",
+        "foto": "/img/quirofano.webp",
+        "icono": "scalpel"
+      },
+      {
+        "titulo": "Laboratorio clínico",
+        "texto": "Hemograma, bioquímica, orina y pruebas rápidas con resultados en menos de una hora.",
+        "foto": "/img/laboratorio.webp",
+        "icono": "micro"
+      },
+      {
+        "titulo": "Rayos X y ecografía",
+        "texto": "Imágenes digitales para ver huesos, tórax y abdomen al momento.",
+        "foto": "/img/rayosx.webp",
+        "icono": "xray"
+      },
+      {
+        "titulo": "Hospitalización",
+        "texto": "Jaulas separadas para perros y gatos, suero, oxígeno y vigilancia día y noche.",
+        "foto": "/img/hospital.webp",
+        "icono": "bed"
+      },
+      {
+        "titulo": "Sala de gatos",
+        "texto": "Espera y consultorio solo para gatos, lejos de los ladridos.",
+        "foto": "/img/sala-gatos.webp",
+        "icono": "cat"
+      },
+      {
+        "titulo": "Spa y estética",
+        "texto": "Baño, corte y secado con secadoras silenciosas, supervisado por veterinarios.",
+        "foto": "/img/spa.webp",
+        "icono": "bath"
+      }
+    ],
+    "servSobretitulo": "Servicios",
+    "servTitulo": "Medicina veterinaria completa",
+    "servBoton": "Ver todos los servicios",
+    "oferSobretitulo": "Ofertas del mes",
+    "oferTitulo": "Cuidar cuesta menos",
+    "oferBoton": "Ver todas las ofertas",
+    "explorarSobretitulo": "Explora VetCan",
+    "explorarTitulo": "¿A dónde vamos?",
+    "accesos": [
+      {
+        "to": "/servicios",
+        "icono": "steto",
+        "titulo": "Servicios",
+        "texto": "Todo lo que hacemos"
+      },
+      {
+        "to": "/ofertas",
+        "icono": "sparkle",
+        "titulo": "Ofertas",
+        "texto": "Promos del mes"
+      },
+      {
+        "to": "/consejos",
+        "icono": "book",
+        "titulo": "Consejos",
+        "texto": "Guías para su cuidado"
+      },
+      {
+        "to": "/tienda",
+        "icono": "cart",
+        "titulo": "Tienda",
+        "texto": "Alimento y más"
+      },
+      {
+        "to": "/nosotros",
+        "icono": "heart",
+        "titulo": "Nosotros",
+        "texto": "Nuestro equipo"
+      },
+      {
+        "to": "/contacto",
+        "icono": "pin",
+        "titulo": "Contacto",
+        "texto": "Cómo llegar"
+      }
+    ],
+    "resenasSobretitulo": "Reseñas",
+    "resenasTitulo": "Lo que dicen nuestros clientes",
+    "ctaTitulo": "¿Le toca su chequeo?",
+    "ctaTexto": "Agenda su consulta en un minuto y te confirmamos por WhatsApp. Si es una urgencia, llámanos directo.",
+    "ctaBoton": "Agendar cita",
+    "seoTitulo": "Veterinaria en Jaén · VetCan Clínica Veterinaria y Spa",
+    "seoDescripcion": "Clínica veterinaria en Jaén, Cajamarca: consulta, vacunas, cirugía y esterilización, rayos X, ecografía, laboratorio, urgencias 24 h y baño para perros y gatos."
+  },
+  "fundador": {
+    "nombre": "Dr. Carlos Mendoza",
+    "cargo": "Médico veterinario · Fundador y director",
+    "foto": "/img/fundador.webp",
+    "cita": "Fundé VetCan para que cada mascota reciba la misma medicina seria que esperaríamos para un miembro de la familia, explicada con paciencia y sin estrés.",
+    "bio": "Médico veterinario con más de 8 años de experiencia en medicina interna y cirugía de pequeñas especies. Se formó en la Universidad Nacional Mayor de San Marcos y se especializó en cirugía de tejidos blandos. Fundó VetCan en Jaén y hoy dirige una clínica con quirófano, laboratorio, imágenes, hospitalización y un equipo de cuatro médicos veterinarios que comparten una misma idea: diagnóstico preciso, tratamiento honesto y trato cariñoso.",
+    "datos": [
+      "CMVP 12345",
+      "Cirugía de tejidos blandos",
+      "+5,000 cirugías"
+    ]
+  },
+  "mision": "Cuidar la salud de perros y gatos con medicina veterinaria de calidad: prevenir, diagnosticar a tiempo y tratar con ética, explicando cada paso a su familia y con un trato libre de estrés.",
+  "vision": "Ser la clínica veterinaria de referencia en Jaén y Cajamarca, reconocida por su excelencia médica, su atención de urgencias las 24 horas y la confianza de las familias que nos dejan lo que más quieren.",
+  "valores": [
+    "Bienestar animal ante todo",
+    "Excelencia médica",
+    "Honestidad y transparencia",
+    "Ética profesional",
+    "Empatía con cada familia",
+    "Aprendizaje constante"
+  ],
+  "cifras": [
+    {
+      "valor": 8,
+      "sufijo": "",
+      "etiqueta": "años de experiencia"
+    },
+    {
+      "valor": 12,
+      "sufijo": "k+",
+      "etiqueta": "pacientes atendidos"
+    },
+    {
+      "valor": 4,
+      "sufijo": "",
+      "etiqueta": "médicos veterinarios"
+    },
+    {
+      "valor": 24,
+      "sufijo": "/7",
+      "etiqueta": "urgencias"
+    }
+  ],
+  "equipo": [
+    {
+      "nombre": "Dra. Lucía Paredes",
+      "rol": "Medicina interna",
+      "bio": "Chequeos preventivos, pacientes senior y enfermedades crónicas como diabetes, riñón y corazón.",
+      "foto": "/img/equipo-1.webp"
+    },
+    {
+      "nombre": "Dr. Andrés Quispe",
+      "rol": "Urgencias y cuidados intensivos",
+      "bio": "Lidera la guardia nocturna y el área de hospitalización de la clínica.",
+      "foto": "/img/equipo-2.webp"
+    },
+    {
+      "nombre": "Dra. Sofía Ramos",
+      "rol": "Dermatología y medicina felina",
+      "bio": "Alergias, otitis y problemas de piel; y consultas de gatos con manejo sin estrés.",
+      "foto": "/img/equipo-3.webp"
+    }
+  ],
+  "servicios": [
+    {
+      "slug": "consulta",
+      "icono": "steto",
+      "nombre": "Consulta general",
+      "corto": "Revisión completa de nariz a cola.",
+      "precio": 60,
+      "descripcion": "Una revisión física completa: temperatura, corazón, pulmones, piel, ojos, oídos, boca y abdomen. Te explicamos lo que encontramos y te damos un plan claro.",
+      "incluye": [
+        "Examen físico completo",
+        "Control de peso",
+        "Plan de tratamiento por escrito",
+        "Seguimiento por WhatsApp"
+      ],
+      "foto": "/img/serv-consulta.webp",
+      "duracion": "30 a 40 minutos",
+      "frecuencia": "Una vez al año; cada 6 meses desde los 7 años",
+      "ideal": [
+        "Chequeo anual de perros y gatos",
+        "Cuando notas algo raro: no come, vomita, se rasca, cojea",
+        "Mascotas recién adoptadas",
+        "Segunda opinión de otro diagnóstico"
+      ],
+      "pasos": [
+        "Nos cuentas qué le pasa, qué come y cómo es su rutina.",
+        "Lo pesamos y revisamos de nariz a cola, con calma y premios.",
+        "Te explicamos lo que encontramos, sin palabras complicadas.",
+        "Te damos un plan por escrito y seguimos su evolución por WhatsApp."
+      ],
+      "antes": [
+        "Trae su carnet de vacunas y exámenes anteriores si los tienes",
+        "Anota los síntomas y desde cuándo empezaron",
+        "Perros con correa y gatos en transportadora"
+      ],
+      "faq": [
+        {
+          "p": "¿Tengo que sacar cita?",
+          "r": "Te recomendamos agendar para no esperar, pero también atendemos sin cita según disponibilidad."
+        },
+        {
+          "p": "¿La consulta incluye medicamentos?",
+          "r": "No. Los medicamentos o exámenes que hagan falta te los cotizamos antes de aplicarlos."
+        }
+      ],
+      "seoTitulo": "Consulta veterinaria en Jaén para perros y gatos",
+      "seoDescripcion": "Consulta veterinaria en Jaén: revisión completa de tu perro o gato, diagnóstico claro y plan de tratamiento por escrito. Agenda en VetCan."
+    },
+    {
+      "slug": "vacunacion",
+      "icono": "vaccine",
+      "nombre": "Vacunación",
+      "corto": "Calendario de vacunas para cachorros y adultos.",
+      "precio": 50,
+      "descripcion": "Armamos el calendario de vacunas según la edad y el estilo de vida de tu mascota, y te avisamos cuando toque el siguiente refuerzo.",
+      "incluye": [
+        "Revisión antes de vacunar",
+        "Vacunas polivalente y antirrábica",
+        "Carnet de vacunación",
+        "Recordatorio del refuerzo"
+      ],
+      "foto": "/img/serv-vacunacion.webp",
+      "duracion": "15 a 20 minutos",
+      "frecuencia": "Cachorros: cada 3 a 4 semanas hasta las 16 semanas; adultos: refuerzo anual",
+      "ideal": [
+        "Cachorros y gatitos desde las 6 a 8 semanas",
+        "Adultos que necesitan su refuerzo anual",
+        "Mascotas que van a viajar o a guardería",
+        "Animales rescatados sin historial"
+      ],
+      "pasos": [
+        "Revisamos que esté sano: con fiebre o diarrea no se vacuna.",
+        "Aplicamos la vacuna que le toca según su calendario.",
+        "Lo observamos unos minutos para descartar reacciones.",
+        "Registramos la vacuna en su carnet y te avisamos del próximo refuerzo."
+      ],
+      "antes": [
+        "Que esté desparasitado (idealmente una semana antes)",
+        "Trae su carnet de vacunación",
+        "No lo bañes 2 días antes ni 7 días después"
+      ],
+      "faq": [
+        {
+          "p": "¿Qué vacunas necesita un perro?",
+          "r": "La polivalente (moquillo, parvovirus, hepatitis, leptospirosis y más) y la antirrábica. Según su estilo de vida sumamos la de la tos de las perreras."
+        },
+        {
+          "p": "¿Y un gato?",
+          "r": "La triple felina y la antirrábica. Si sale a la calle evaluamos la de leucemia felina."
+        },
+        {
+          "p": "¿Es normal que esté decaído después?",
+          "r": "Sí, puede estar algo cansado o con la zona sensible por 24 horas. Si notas hinchazón de la cara o vómitos, llámanos."
+        }
+      ],
+      "seoTitulo": "Vacunación de perros y gatos en Jaén",
+      "seoDescripcion": "Vacunas para cachorros, perros y gatos en Jaén: polivalente, antirrábica y triple felina, con carnet y recordatorio. VetCan, clínica veterinaria."
+    },
+    {
+      "slug": "desparasitacion",
+      "icono": "shield",
+      "nombre": "Desparasitación",
+      "corto": "Interna y externa, contra pulgas y garrapatas.",
+      "precio": 35,
+      "descripcion": "Protección contra parásitos internos y externos con productos adecuados al peso y la especie.",
+      "incluye": [
+        "Pesaje",
+        "Desparasitante interno",
+        "Antipulgas y garrapatas",
+        "Calendario de dosis"
+      ],
+      "foto": "/img/serv-desparasitacion.webp",
+      "duracion": "10 a 15 minutos",
+      "frecuencia": "Interna cada 3 meses; externa cada mes o según el producto",
+      "ideal": [
+        "Cachorros desde las 2 semanas de vida",
+        "Perros y gatos que salen a parques o conviven con otros animales",
+        "Mascotas con pulgas, garrapatas o que se rascan mucho",
+        "Hogares con niños pequeños"
+      ],
+      "pasos": [
+        "Pesamos a tu mascota para calcular la dosis exacta.",
+        "Le damos el desparasitante interno (pastilla o jarabe).",
+        "Aplicamos el antipulgas y garrapatas: pipeta, pastilla o collar.",
+        "Te dejamos anotado cuándo toca la siguiente dosis."
+      ],
+      "antes": [
+        "No hace falta ayuno",
+        "Si viste parásitos en sus heces, cuéntanos o trae una muestra"
+      ],
+      "faq": [
+        {
+          "p": "¿Por qué es importante?",
+          "r": "Los parásitos causan diarrea, anemia y bajo peso, y algunos se contagian a las personas, sobre todo a los niños."
+        },
+        {
+          "p": "¿Puedo bañarlo después de la pipeta?",
+          "r": "Espera al menos 48 horas para que el producto haga efecto."
+        }
+      ],
+      "seoTitulo": "Desparasitación de perros y gatos en Jaén",
+      "seoDescripcion": "Desparasitación interna y externa en Jaén: protege a tu perro o gato de pulgas, garrapatas y parásitos. Dosis según su peso en VetCan."
+    },
+    {
+      "slug": "cirugia",
+      "icono": "scalpel",
+      "nombre": "Cirugía",
+      "corto": "Esterilizaciones y cirugías de tejidos blandos.",
+      "precio": 250,
+      "descripcion": "Quirófano equipado con anestesia inhalatoria y monitoreo continuo. Hacemos análisis prequirúrgicos y te mandamos fotos y avisos durante la recuperación.",
+      "incluye": [
+        "Análisis prequirúrgicos",
+        "Anestesia inhalatoria",
+        "Monitoreo durante la cirugía",
+        "Control postoperatorio"
+      ],
+      "foto": "/img/serv-cirugia.webp",
+      "duracion": "De 1 a 3 horas según la cirugía, más la recuperación",
+      "frecuencia": "Según indicación del veterinario",
+      "ideal": [
+        "Esterilización de perros y gatos",
+        "Retiro de tumores y masas",
+        "Heridas y cirugías de tejidos blandos",
+        "Cesáreas y cirugías programadas"
+      ],
+      "pasos": [
+        "Consulta y análisis prequirúrgicos para operar con seguridad.",
+        "Anestesia inhalatoria con monitoreo de corazón, oxígeno y temperatura.",
+        "Cirugía en quirófano estéril; te enviamos avisos durante el proceso.",
+        "Recuperación vigilada y controles hasta retirar los puntos."
+      ],
+      "antes": [
+        "Ayuno de 8 a 12 horas de comida y 4 horas de agua",
+        "Bañarlo uno o dos días antes, porque después no podrá mojarse",
+        "Traer una mantita, y su collar isabelino si ya tiene uno"
+      ],
+      "faq": [
+        {
+          "p": "¿A qué edad se puede esterilizar?",
+          "r": "En general desde los 6 meses. Lo evaluamos según la raza y el tamaño."
+        },
+        {
+          "p": "¿Se queda internado?",
+          "r": "En la mayoría de cirugías se va a casa el mismo día. Si hace falta, lo hospitalizamos y te mantenemos informado."
+        },
+        {
+          "p": "¿Cómo son los cuidados en casa?",
+          "r": "Collar isabelino, reposo y la medicación indicada. Te damos todo por escrito y resolvemos tus dudas por WhatsApp."
+        }
+      ],
+      "seoTitulo": "Cirugía y esterilización de mascotas en Jaén",
+      "seoDescripcion": "Quirófano veterinario en Jaén: esterilización de perros y gatos, retiro de tumores y cirugías con anestesia inhalatoria y monitoreo. VetCan."
+    },
+    {
+      "slug": "imagenes",
+      "icono": "xray",
+      "nombre": "Rayos X y ecografía",
+      "corto": "Diagnóstico por imágenes en la misma clínica.",
+      "precio": 90,
+      "descripcion": "Rayos X digitales para huesos, tórax y abdomen, y ecografía para ver órganos internos como hígado, riñones, vejiga, intestinos o una gestación. Las imágenes se ven al momento y el veterinario te las explica.",
+      "incluye": [
+        "Rayos X digitales",
+        "Ecografía abdominal",
+        "Informe del veterinario",
+        "Imágenes por WhatsApp o correo"
+      ],
+      "foto": "/img/rayosx.webp",
+      "duracion": "15 a 30 minutos",
+      "frecuencia": "Según indicación del veterinario",
+      "ideal": [
+        "Cojeras, caídas, golpes o sospecha de fractura",
+        "Si tragó un objeto o tiene el abdomen hinchado",
+        "Tos o dificultad para respirar",
+        "Confirmar y controlar una gestación"
+      ],
+      "pasos": [
+        "El veterinario evalúa a tu mascota e indica el estudio.",
+        "Tomamos las imágenes con calma; si está muy nervioso o con dolor, lo sedamos suavemente.",
+        "El veterinario revisa las imágenes en el momento.",
+        "Te explicamos lo que se ve y el tratamiento a seguir."
+      ],
+      "antes": [
+        "Para ecografía abdominal: ayuno de 8 horas y no dejarlo orinar justo antes",
+        "Trae radiografías o ecografías anteriores si las tienes"
+      ],
+      "faq": [
+        {
+          "p": "¿Los rayos X le hacen daño?",
+          "r": "No. La dosis es muy baja y se toma en segundos. El personal usa protección porque está expuesto todos los días."
+        },
+        {
+          "p": "¿Hay que sedarlo?",
+          "r": "Casi nunca. Solo si tiene mucho dolor o no se deja, para que el estudio sea rápido y sin estrés."
+        }
+      ],
+      "seoTitulo": "Rayos X y ecografía veterinaria en Jaén",
+      "seoDescripcion": "Rayos X digitales y ecografía para perros y gatos en Jaén, con resultados al momento. Fracturas, objetos tragados y gestación en VetCan."
+    },
+    {
+      "slug": "laboratorio",
+      "icono": "micro",
+      "nombre": "Laboratorio clínico",
+      "corto": "Análisis de sangre, orina y heces con resultados el mismo día.",
+      "precio": 80,
+      "descripcion": "Hemograma, bioquímica (hígado, riñón, glucosa), análisis de orina, heces y pruebas rápidas de enfermedades infecciosas en nuestro propio laboratorio, para decidir el tratamiento sin perder tiempo.",
+      "incluye": [
+        "Hemograma completo",
+        "Perfil bioquímico",
+        "Análisis de orina y heces",
+        "Resultados el mismo día"
+      ],
+      "foto": "/img/serv-laboratorio.webp",
+      "duracion": "Toma de muestra en 10 minutos; resultados el mismo día",
+      "frecuencia": "Chequeo anual; cada 6 meses en mayores de 7 años",
+      "ideal": [
+        "Chequeos preventivos y antes de una cirugía",
+        "Mascotas mayores de 7 años",
+        "Vómitos, diarreas, pérdida de peso o mucha sed",
+        "Control de tratamientos largos"
+      ],
+      "pasos": [
+        "El veterinario indica qué examen hace falta.",
+        "Tomamos la muestra o la imagen en la clínica, sin trasladarlo.",
+        "Procesamos los resultados en nuestro laboratorio.",
+        "Te explicamos los resultados y el siguiente paso."
+      ],
+      "antes": [
+        "Para análisis de sangre: ayuno de 8 horas",
+        "Para orina: trae una muestra fresca en un frasco estéril",
+        "Para heces: una muestra del mismo día"
+      ],
+      "faq": [
+        {
+          "p": "¿Necesito una orden de otro veterinario?",
+          "r": "No. Si ya tienes una, tráela y la tomamos en cuenta."
+        },
+        {
+          "p": "¿Me entregan los resultados?",
+          "r": "Sí, por WhatsApp o correo, en PDF y con las imágenes cuando corresponde."
+        }
+      ],
+      "seoTitulo": "Laboratorio veterinario en Jaén: análisis para mascotas",
+      "seoDescripcion": "Análisis de sangre, orina y heces para perros y gatos en Jaén con resultados el mismo día. Laboratorio propio de la clínica VetCan."
+    },
+    {
+      "slug": "dental",
+      "icono": "tooth",
+      "nombre": "Limpieza dental",
+      "corto": "Profilaxis con ultrasonido y pulido.",
+      "precio": 180,
+      "descripcion": "Retiramos el sarro con ultrasonido, pulimos los dientes y revisamos encías para prevenir infecciones.",
+      "incluye": [
+        "Revisión oral",
+        "Limpieza con ultrasonido",
+        "Pulido",
+        "Recomendaciones de cuidado en casa"
+      ],
+      "foto": "/img/serv-dental.webp",
+      "duracion": "1 a 2 horas, con sedación",
+      "frecuencia": "Una vez al año; antes si tiene sarro o mal aliento",
+      "ideal": [
+        "Mascotas con mal aliento o sarro visible",
+        "Encías rojas o que sangran",
+        "Perros pequeños y gatos, que acumulan más sarro",
+        "Mayores de 3 años, como prevención"
+      ],
+      "pasos": [
+        "Revisión oral y análisis para una sedación segura.",
+        "Retiro del sarro con ultrasonido, también bajo la encía.",
+        "Pulido para que la placa no se pegue tan rápido.",
+        "Te enseñamos a cepillarle los dientes en casa."
+      ],
+      "antes": [
+        "Ayuno de 8 horas",
+        "Cuéntanos si toma algún medicamento"
+      ],
+      "faq": [
+        {
+          "p": "¿Por qué con sedación?",
+          "r": "Para limpiar bajo la encía sin dolor ni estrés, y revisar cada diente con calma."
+        },
+        {
+          "p": "¿Qué pasa si no se limpia?",
+          "r": "El sarro causa infecciones y caída de dientes, y puede afectar el corazón y los riñones."
+        }
+      ],
+      "seoTitulo": "Limpieza dental para perros y gatos en Jaén",
+      "seoDescripcion": "Limpieza dental con ultrasonido para perros y gatos en Jaén: quita el sarro y el mal aliento y previene infecciones. VetCan."
+    },
+    {
+      "slug": "dermatologia",
+      "icono": "paw",
+      "nombre": "Dermatología",
+      "corto": "Alergias, picazón, caída de pelo y otitis.",
+      "precio": 80,
+      "descripcion": "Consulta especializada para problemas de piel, pelo y oídos. Buscamos la causa (alergias, hongos, ácaros, bacterias u hormonas) con pruebas en la misma consulta, para tratar el origen y no solo la picazón.",
+      "incluye": [
+        "Consulta con dermatología",
+        "Raspado y citología de piel",
+        "Revisión de oídos con otoscopio",
+        "Plan de tratamiento y alimentación"
+      ],
+      "foto": "/img/serv-dermatologia.webp",
+      "duracion": "40 a 60 minutos",
+      "frecuencia": "Controles cada 2 a 4 semanas hasta que mejore",
+      "ideal": [
+        "Se rasca, se lame o se muerde mucho",
+        "Caída de pelo, costras, granitos o mal olor",
+        "Otitis que vuelven una y otra vez",
+        "Sospecha de alergia al alimento o al ambiente"
+      ],
+      "pasos": [
+        "Revisamos su historia: alimentación, baños, productos y cuándo empezó.",
+        "Examinamos piel, pelo y oídos centímetro a centímetro.",
+        "Tomamos muestras (raspado, citología, cultivo) para ver la causa.",
+        "Te damos un tratamiento por escrito y controlamos su evolución."
+      ],
+      "antes": [
+        "No lo bañes 3 días antes de la consulta",
+        "No apliques cremas ni gotas el día de la cita",
+        "Trae los nombres de los productos que le has puesto"
+      ],
+      "faq": [
+        {
+          "p": "¿Las alergias se curan?",
+          "r": "Muchas se controlan muy bien. Identificar el desencadenante (alimento, pulgas, ambiente) es clave para que viva sin picazón."
+        },
+        {
+          "p": "¿Sirve el baño medicado?",
+          "r": "Sí, como parte del tratamiento. Lo indicamos y lo hacemos en nuestro spa con el shampoo que necesita su piel."
+        }
+      ],
+      "seoTitulo": "Dermatología veterinaria en Jaén: alergias y picazón",
+      "seoDescripcion": "¿Tu perro se rasca, se le cae el pelo o tiene otitis? Dermatología veterinaria en Jaén para encontrar la causa y tratarla. VetCan."
+    },
+    {
+      "slug": "felina",
+      "icono": "cat",
+      "nombre": "Medicina felina",
+      "corto": "Consulta para gatos, en un espacio solo para ellos.",
+      "precio": 70,
+      "descripcion": "Los gatos no son perros pequeños: tienen enfermedades, medicamentos y miedos propios. Los atendemos en una sala exclusiva, sin ladridos, con manejo amable y el tiempo que necesitan.",
+      "incluye": [
+        "Sala y consultorio solo para gatos",
+        "Examen físico completo",
+        "Manejo sin estrés",
+        "Plan de salud según su edad"
+      ],
+      "foto": "/img/sala-gatos.webp",
+      "duracion": "30 a 45 minutos",
+      "frecuencia": "Una vez al año; cada 6 meses desde los 8 años",
+      "ideal": [
+        "Chequeo anual y vacunas de gatos",
+        "Gatos que dejan de comer o se esconden",
+        "Problemas urinarios: va mucho a la arena o no orina",
+        "Gatos mayores: riñón, tiroides y presión"
+      ],
+      "pasos": [
+        "Esperan en la sala de gatos, lejos de los perros.",
+        "Dejamos que salga solo de la transportadora y lo revisamos con calma.",
+        "Si hacen falta análisis, se toman en el mismo momento.",
+        "Te explicamos todo y te damos recomendaciones para casa."
+      ],
+      "antes": [
+        "Tráelo en una transportadora cerrada, cubierta con una manta",
+        "Deja la transportadora abierta en casa unos días antes para que se acostumbre",
+        "Si va a tener análisis, ayuno de 8 horas"
+      ],
+      "faq": [
+        {
+          "p": "¿Mi gato tiene que ir al veterinario si no sale de casa?",
+          "r": "Sí. Los gatos esconden muy bien el dolor y las enfermedades; el chequeo anual detecta problemas a tiempo."
+        },
+        {
+          "p": "¿Qué hago si no orina?",
+          "r": "Es una urgencia, sobre todo en machos. Llámanos de inmediato."
+        }
+      ],
+      "seoTitulo": "Veterinario para gatos en Jaén",
+      "seoDescripcion": "Consulta para gatos en Jaén en una sala solo para ellos, sin ladridos y sin estrés. Chequeos, vacunas y problemas urinarios en VetCan."
+    },
+    {
+      "slug": "hospitalizacion",
+      "icono": "bed",
+      "nombre": "Hospitalización",
+      "corto": "Cuidados día y noche con veterinario de guardia.",
+      "precio": 150,
+      "descripcion": "Cuando tu mascota necesita suero, medicación por vía, oxígeno o vigilancia después de una cirugía, se queda con nosotros en áreas separadas para perros y gatos, con un veterinario de guardia las 24 horas.",
+      "incluye": [
+        "Veterinario de guardia 24 h",
+        "Suero y medicación por vía",
+        "Áreas separadas para perros y gatos",
+        "Reporte diario por WhatsApp"
+      ],
+      "foto": "/img/hospital.webp",
+      "duracion": "Por día, según su evolución",
+      "frecuencia": "Según indicación del veterinario",
+      "ideal": [
+        "Deshidratación por vómitos o diarreas",
+        "Recuperación después de una cirugía",
+        "Intoxicaciones y enfermedades infecciosas",
+        "Pacientes que necesitan oxígeno o control constante"
+      ],
+      "pasos": [
+        "El veterinario indica la hospitalización y te explica el plan y el presupuesto.",
+        "Colocamos la vía y empezamos el tratamiento.",
+        "Lo vigilamos y medicamos a sus horas, de día y de noche.",
+        "Te enviamos reportes y le damos el alta cuando esté estable."
+      ],
+      "antes": [
+        "Trae su comida habitual y una mantita con olor de casa",
+        "Cuéntanos todos los medicamentos que toma"
+      ],
+      "faq": [
+        {
+          "p": "¿Puedo visitarlo?",
+          "r": "Sí, en el horario de visitas que te indicamos, siempre que su estado lo permita."
+        },
+        {
+          "p": "¿Cuánto cuesta?",
+          "r": "El precio es por día e incluye la estadía y la vigilancia. Medicamentos y exámenes se cotizan aparte y te los informamos antes."
+        }
+      ],
+      "seoTitulo": "Hospitalización veterinaria en Jaén",
+      "seoDescripcion": "Hospitalización para perros y gatos en Jaén con veterinario de guardia, suero, oxígeno y reporte diario por WhatsApp. VetCan."
+    },
+    {
+      "slug": "urgencias",
+      "icono": "siren",
+      "nombre": "Urgencias 24 h",
+      "corto": "Atención inmediata, de día y de noche.",
+      "precio": 120,
+      "descripcion": "Atropellos, intoxicaciones, dificultad para respirar o cualquier emergencia. Llama antes de venir para que te esperemos listos.",
+      "incluye": [
+        "Veterinario de guardia",
+        "Estabilización inmediata",
+        "Hospitalización si hace falta",
+        "Comunicación constante"
+      ],
+      "foto": "/img/serv-urgencias.webp",
+      "duracion": "Atención inmediata, las 24 horas",
+      "frecuencia": "Cuando lo necesites, todos los días del año",
+      "ideal": [
+        "Atropellos, caídas y heridas",
+        "Intoxicaciones o si tragó algún objeto",
+        "Dificultad para respirar, convulsiones o desmayos",
+        "Vómitos o diarreas con sangre, o un parto complicado"
+      ],
+      "pasos": [
+        "Llámanos mientras vienes para tener todo listo.",
+        "Evaluamos y estabilizamos: oxígeno, suero y control del dolor.",
+        "Hacemos los exámenes necesarios en la misma clínica.",
+        "Si debe quedarse, lo hospitalizamos y te informamos constantemente."
+      ],
+      "antes": [
+        "Mantén la calma y muévelo con cuidado, sobre una manta si está herido",
+        "Si comió algo tóxico, trae el envase o una foto",
+        "No le des medicamentos para personas"
+      ],
+      "faq": [
+        {
+          "p": "¿Tengo que llamar antes?",
+          "r": "Es lo ideal: así el veterinario de guardia te espera listo. Si no puedes, ven directo."
+        },
+        {
+          "p": "¿Cuánto cuesta una urgencia?",
+          "r": "La atención inicial cuesta desde el precio indicado. Los exámenes y tratamientos te los cotizamos antes."
+        }
+      ],
+      "seoTitulo": "Veterinaria de urgencias 24 horas en Jaén",
+      "seoDescripcion": "Urgencias veterinarias 24 horas en Jaén: atropellos, intoxicaciones, convulsiones y partos complicados. Llama al 939 857 490."
+    },
+    {
+      "slug": "spa",
+      "icono": "bath",
+      "nombre": "Baño y corte",
+      "corto": "Baño, corte y secado, supervisado por veterinarios.",
+      "precio": 45,
+      "descripcion": "Baño con agua tibia y shampoos suaves, secado a mano con secadoras silenciosas y corte según la raza. Como estamos dentro de la clínica, si notamos algo en la piel, los oídos o los dientes, te avisamos.",
+      "incluye": [
+        "Baño con shampoo según su piel",
+        "Secado a mano",
+        "Corte de uñas",
+        "Limpieza de oídos y revisión de piel"
+      ],
+      "foto": "/img/serv-spa.webp",
+      "duracion": "1 a 2 horas según el tamaño y el pelaje",
+      "frecuencia": "Cada 3 a 6 semanas",
+      "ideal": [
+        "Perros y gatos de todas las razas",
+        "Pelajes largos que se enredan",
+        "Pieles sensibles: usamos shampoo hipoalergénico",
+        "Mascotas nerviosas: vamos a su ritmo"
+      ],
+      "pasos": [
+        "Cepillado y revisión de piel, oídos y uñas.",
+        "Baño con agua tibia y shampoo según su tipo de piel.",
+        "Secado a mano con secadoras silenciosas, hasta que quede esponjoso.",
+        "Corte de pelo según la raza o a tu gusto, corte de uñas y perfume suave."
+      ],
+      "antes": [
+        "Que haya hecho sus necesidades antes de venir",
+        "Avísanos si tiene alergias o heridas",
+        "Si tiene nudos muy grandes, a veces es mejor un corte corto"
+      ],
+      "faq": [
+        {
+          "p": "¿Puedo quedarme mientras lo bañan?",
+          "r": "Sí, aunque muchas mascotas están más tranquilas cuando no ven a su dueño."
+        },
+        {
+          "p": "¿Tienen movilidad?",
+          "r": "Consúltanos por WhatsApp; según la zona podemos recogerlo y llevarlo de vuelta."
+        }
+      ],
+      "seoTitulo": "Baño y corte para perros en Jaén",
+      "seoDescripcion": "Baño, corte y secado para perros y gatos en Jaén, con shampoo según su piel y supervisión veterinaria. Spa de la clínica VetCan."
+    },
+    {
+      "slug": "bano-medicado",
+      "icono": "bath",
+      "nombre": "Baño medicado",
+      "corto": "Para pieles sensibles, alergias y hongos.",
+      "precio": 60,
+      "descripcion": "Baño con shampoo terapéutico indicado por el veterinario, dejándolo actuar el tiempo necesario. Ideal como parte del tratamiento de dermatitis, hongos, seborrea o alergias.",
+      "incluye": [
+        "Shampoo terapéutico",
+        "Tiempo de contacto controlado",
+        "Secado suave",
+        "Revisión de la piel"
+      ],
+      "foto": "/img/serv-bano-medicado.webp",
+      "duracion": "1 a 1 hora y media",
+      "frecuencia": "Cada semana o cada 15 días, según el tratamiento",
+      "ideal": [
+        "Dermatitis y alergias",
+        "Hongos o seborrea",
+        "Pieles muy sensibles",
+        "Mascotas en tratamiento dermatológico"
+      ],
+      "pasos": [
+        "Revisamos la indicación del veterinario y el estado de la piel.",
+        "Aplicamos el shampoo y lo dejamos actuar de 10 a 15 minutos.",
+        "Enjuagamos bien y secamos sin calor fuerte.",
+        "Anotamos cómo está su piel para el siguiente control."
+      ],
+      "antes": [
+        "Trae la indicación o receta si te la dio otro veterinario",
+        "Avísanos si tiene heridas abiertas"
+      ],
+      "faq": [
+        {
+          "p": "¿Necesita receta?",
+          "r": "Sí, el shampoo lo indica el veterinario. Si no tiene diagnóstico, primero pasa por una consulta de dermatología."
+        }
+      ],
+      "seoTitulo": "Baño medicado para perros en Jaén",
+      "seoDescripcion": "Baño medicado con shampoo terapéutico para perros con alergias, hongos o dermatitis en Jaén, indicado por el veterinario. VetCan."
+    }
+  ],
+  "ofertas": [
+    {
+      "id": "vac",
+      "etiqueta": "-30%",
+      "nombre": "Vacunación anual",
+      "texto": "Polivalente + antirrábica con revisión incluida.",
+      "precio": 35,
+      "antes": 50,
+      "vence": "2026-11-30",
+      "destacada": true
+    },
+    {
+      "id": "est",
+      "etiqueta": "-20%",
+      "nombre": "Esterilización",
+      "texto": "Para gatos y perros chicos, con análisis prequirúrgicos.",
+      "precio": 200,
+      "antes": 250,
+      "vence": "2026-11-30",
+      "destacada": true
+    },
+    {
+      "id": "spa",
+      "etiqueta": "2x1",
+      "nombre": "Spa de martes",
+      "texto": "Trae a dos mascotas al spa y paga solo una.",
+      "precio": 45,
+      "antes": 90,
+      "vence": "2026-12-15",
+      "destacada": true
+    },
+    {
+      "id": "den",
+      "etiqueta": "-25%",
+      "nombre": "Limpieza dental",
+      "texto": "Profilaxis con ultrasonido y pulido.",
+      "precio": 135,
+      "antes": 180,
+      "vence": "2026-12-31"
+    },
+    {
+      "id": "chk",
+      "etiqueta": "Nuevo",
+      "nombre": "Chequeo senior",
+      "texto": "Para mayores de 7 años: consulta, análisis y rayos X.",
+      "precio": 199,
+      "antes": 260,
+      "vence": "2026-12-31"
+    },
+    {
+      "id": "cach",
+      "etiqueta": "-15%",
+      "nombre": "Kit cachorro",
+      "texto": "Primera consulta, vacuna y desparasitación.",
+      "precio": 110,
+      "antes": 130,
+      "vence": "2026-12-31"
+    }
+  ],
+  "ofertasFin": "2026-11-30",
+  "ofertasCiclo": 10,
+  "planes": [
+    {
+      "nombre": "Huellita",
+      "precio": 59,
+      "items": [
+        "1 consulta al mes",
+        "Desparasitación cada 3 meses",
+        "10% en farmacia y tienda"
+      ]
+    },
+    {
+      "nombre": "Patitas",
+      "precio": 99,
+      "popular": true,
+      "items": [
+        "Consultas ilimitadas",
+        "Vacunas del año incluidas",
+        "1 baño al mes",
+        "15% en farmacia y tienda"
+      ]
+    },
+    {
+      "nombre": "Familia",
+      "precio": 179,
+      "items": [
+        "Hasta 3 mascotas",
+        "Consultas ilimitadas",
+        "Vacunas y desparasitación",
+        "Limpieza dental anual",
+        "20% en farmacia y tienda"
+      ]
+    }
+  ],
+  "productos": [
+    {
+      "id": "p1",
+      "nombre": "Alimento renal 2 kg",
+      "categoria": "Alimento",
+      "precio": 89,
+      "icono": "bowl",
+      "foto": "/img/prod-alimento.webp",
+      "top": true
+    },
+    {
+      "id": "p2",
+      "nombre": "Antipulgas en pipeta",
+      "categoria": "Farmacia",
+      "precio": 39,
+      "icono": "shield",
+      "foto": "/img/prod-antipulgas.webp"
+    },
+    {
+      "id": "p3",
+      "nombre": "Shampoo hipoalergénico",
+      "categoria": "Higiene",
+      "precio": 32,
+      "icono": "bath",
+      "foto": "/img/prod-shampoo.webp"
+    },
+    {
+      "id": "p4",
+      "nombre": "Cepillo desenredante",
+      "categoria": "Higiene",
+      "precio": 28,
+      "icono": "brush",
+      "foto": "/img/prod-cepillo.webp"
+    },
+    {
+      "id": "p5",
+      "nombre": "Juguete mordedor",
+      "categoria": "Juguetes",
+      "precio": 19,
+      "icono": "bone",
+      "foto": "/img/prod-juguete.webp"
+    },
+    {
+      "id": "p6",
+      "nombre": "Rascador para gatos",
+      "categoria": "Juguetes",
+      "precio": 75,
+      "icono": "cat",
+      "foto": "/img/prod-rascador.webp",
+      "agotado": true
+    }
+  ],
+  "resenas": [
+    {
+      "texto": "Salvaron a mi Toby en plena madrugada. Nunca dejaron de explicarnos lo que pasaba.",
+      "autor": "Ana R.",
+      "mascota": "Toby, labrador",
+      "estrellas": 5
+    },
+    {
+      "texto": "Mi gata ya no le tiene miedo al veterinario. La sala de gatos hace toda la diferencia.",
+      "autor": "Luis M.",
+      "mascota": "Mía, siamés",
+      "estrellas": 5
+    },
+    {
+      "texto": "El Dr. Mendoza operó a Rocky de una masa y nos mandaba fotos de cómo se recuperaba. Se nota que ama lo que hace.",
+      "autor": "Carla G.",
+      "mascota": "Rocky, bulldog",
+      "estrellas": 5
+    },
+    {
+      "texto": "Le hicieron análisis y ecografía el mismo día. No tuvimos que ir a otro lado.",
+      "autor": "Jorge P.",
+      "mascota": "Lola, schnauzer",
+      "estrellas": 5
+    },
+    {
+      "texto": "Por fin encontraron la causa de su alergia. Ya no se rasca y su pelo creció de nuevo.",
+      "autor": "Milagros T.",
+      "mascota": "Max, bulldog francés",
+      "estrellas": 5
+    },
+    {
+      "texto": "Lo llevo al baño cada mes y siempre me avisan si ven algo en su piel u oídos.",
+      "autor": "Diego S.",
+      "mascota": "Coco, shih tzu",
+      "estrellas": 5
+    }
+  ],
+  "preguntas": [
+    {
+      "p": "¿Atienden urgencias de noche?",
+      "r": "Sí. Tenemos un veterinario de guardia las 24 horas, todos los días. Llama antes de venir para que te esperemos listos."
+    },
+    {
+      "p": "¿Qué especies atienden?",
+      "r": "Perros y gatos. Para conejos y otros exóticos, escríbenos y te decimos qué día está nuestra especialista."
+    },
+    {
+      "p": "¿Necesito cita?",
+      "r": "Para consultas, cirugías programadas y spa recomendamos agendar. Las urgencias se atienden sin cita."
+    },
+    {
+      "p": "¿Cada cuánto debo llevarlo a chequeo?",
+      "r": "Una vez al año en adultos jóvenes y cada 6 meses desde los 7 años en perros u 8 en gatos. Así detectamos enfermedades a tiempo."
+    },
+    {
+      "p": "¿A qué edad se puede esterilizar?",
+      "r": "En general desde los 6 meses, según la raza y el tamaño. Antes hacemos una consulta y análisis prequirúrgicos."
+    },
+    {
+      "p": "¿Hacen análisis y radiografías en la clínica?",
+      "r": "Sí. Tenemos laboratorio, rayos X digitales y ecografía, con resultados el mismo día."
+    },
+    {
+      "p": "¿Mi mascota debe ir en ayunas a una cirugía?",
+      "r": "Sí, normalmente de 8 a 12 horas sin comida y 4 sin agua. Te damos las indicaciones exactas al agendar."
+    },
+    {
+      "p": "¿Qué hago si comió algo tóxico?",
+      "r": "No le des nada para que vomite ni medicinas de personas. Llámanos de inmediato y trae el envase o una foto de lo que comió."
+    },
+    {
+      "p": "¿Me entregan su historia clínica?",
+      "r": "Sí. Te enviamos resultados, recetas e indicaciones por WhatsApp o correo cuando lo necesites."
+    },
+    {
+      "p": "¿Qué formas de pago aceptan?",
+      "r": "Efectivo, tarjetas, Yape y Plin. Emitimos boleta o factura."
+    }
+  ],
+  "paginas": {
+    "servicios": {
+      "etiqueta": "Servicios",
+      "titulo": "Medicina veterinaria completa",
+      "texto": "Prevención, diagnóstico, cirugía, hospitalización y urgencias 24 h en un mismo lugar. Y para el día a día, baño y corte en nuestro spa.",
+      "seoTitulo": "Servicios veterinarios en Jaén",
+      "seoDescripcion": "Consulta, vacunas, cirugía, rayos X, ecografía, laboratorio, dermatología, hospitalización, urgencias 24 h y baño para perros y gatos en Jaén."
+    },
+    "ofertas": {
+      "etiqueta": "Ofertas",
+      "titulo": "Ofertas del mes",
+      "texto": "Promociones nuevas cada mes. Reserva antes de que se acaben.",
+      "nota": "Promociones no acumulables. Sujetas a evaluación previa del veterinario.",
+      "seoTitulo": "Ofertas veterinarias en Jaén",
+      "seoDescripcion": "Promociones de la clínica veterinaria VetCan en Jaén: vacunación, esterilización, chequeo senior, limpieza dental y baño con descuento."
+    },
+    "planes": {
+      "etiqueta": "Club VetCan",
+      "titulo": "Planes de salud",
+      "texto": "Muy pronto: un pago mensual y tu mascota siempre al día con sus consultas, vacunas y desparasitación.",
+      "nota": "Los planes estarán disponibles muy pronto. Pregúntanos por WhatsApp y te avisamos cuando abran.",
+      "seoTitulo": "Planes de salud para mascotas en Jaén",
+      "seoDescripcion": "Muy pronto: planes de salud mensuales para perros y gatos en Jaén, con consultas, vacunas, desparasitación y descuentos en VetCan.",
+      "pronto": true
+    },
+    "tienda": {
+      "etiqueta": "Tienda",
+      "titulo": "Llévate VetCan a casa",
+      "texto": "Lo mismo que recomendamos en consulta, listo para pedir.",
+      "nota": "Confirmamos stock y entrega por WhatsApp. Recojo en tienda o delivery.",
+      "seoTitulo": "Tienda para mascotas en Jaén",
+      "seoDescripcion": "Alimento clínico, antipulgas, higiene y juguetes para perros y gatos en Jaén. Pide por WhatsApp a VetCan y recoge en la clínica o recíbelo en casa."
+    },
+    "nosotros": {
+      "etiqueta": "Nosotros",
+      "titulo": "Médicos que aman a los animales",
+      "texto": "Un equipo de médicos veterinarios colegiados que trata a cada paciente como si fuera suyo.",
+      "historia": "Nuestra historia",
+      "equipoSobretitulo": "El equipo",
+      "equipoTitulo": "Nuestros veterinarios",
+      "equipoBoton": "Agenda con nosotros",
+      "seoTitulo": "Nuestros médicos veterinarios en Jaén",
+      "seoDescripcion": "Conoce al fundador y al equipo de médicos veterinarios de VetCan en Jaén. Nuestra misión, visión y valores."
+    },
+    "agendar": {
+      "etiqueta": "Agendar",
+      "titulo": "Agenda tu cita",
+      "texto": "Completa los datos y te confirmamos por WhatsApp en minutos.",
+      "horas": [
+        "08:00",
+        "09:00",
+        "10:00",
+        "11:00",
+        "12:00",
+        "15:00",
+        "16:00",
+        "17:00",
+        "18:00",
+        "19:00"
+      ],
+      "especies": [
+        "Perro",
+        "Gato",
+        "Otro"
+      ],
+      "nota": "Tus datos solo se usan para agendar tu cita. No los guardamos en esta página.",
+      "urgenciaTitulo": "¿Es una urgencia?",
+      "urgenciaTexto": "No esperes respuesta. Llámanos directo, atendemos las 24 horas.",
+      "seoTitulo": "Agendar cita veterinaria en Jaén",
+      "seoDescripcion": "Agenda una consulta veterinaria, cirugía, vacuna o baño en VetCan, Jaén, en un minuto. Te confirmamos por WhatsApp.",
+      "diasSinCitas": [
+        0
+      ]
+    },
+    "contacto": {
+      "etiqueta": "Contacto",
+      "titulo": "Ven a visitarnos",
+      "whatsappTexto": "Respuesta en minutos",
+      "seoTitulo": "Contacto y ubicación · Veterinaria en Jaén",
+      "seoDescripcion": "Dirección, teléfono, WhatsApp, horario y urgencias veterinarias 24 h de VetCan en Jaén, Cajamarca."
+    },
+    "preguntas": {
+      "sobretitulo": "Preguntas",
+      "titulo": "Lo que más nos preguntan",
+      "boton": "¿Otra pregunta? Escríbenos"
+    },
+    "noEncontrada": {
+      "titulo": "Se nos escapó",
+      "texto": "Esta página salió a pasear y no volvió. Volvamos al inicio."
+    },
+    "consejos": {
+      "etiqueta": "Consejos",
+      "titulo": "Consejos para tu mascota",
+      "texto": "Guías escritas por nuestros veterinarios para cuidar a tu perro o gato en Jaén: salud, prevención, baño y urgencias.",
+      "seoTitulo": "Consejos veterinarios para perros y gatos en Jaén",
+      "seoDescripcion": "Guías de la clínica veterinaria VetCan en Jaén: cómo bañar a tu perro, vacunas, esterilización, garrapatas, golpe de calor y qué hacer en una urgencia."
+    }
+  },
+  "mensajes": {
+    "consulta": "Hola VetCan, tengo una consulta.",
+    "cita": "Hola VetCan, quiero agendar una cita."
+  },
+  "pie": {
+    "urgencias": "24 h, todos los días",
+    "firma": "Medicina veterinaria con cariño, en Jaén",
+    "credito": {
+      "texto": "Desarrollado por",
+      "nombre": "José David",
+      "url": "https://josedavid.pages.dev"
+    }
+  },
+  "legal": {
+    "razonSocial": "VetCan S.A.C.",
+    "ruc": "20000000000",
+    "direccionFiscal": "Calle Marañón 320, Jaén, Cajamarca",
+    "actualizado": "2026-10-27",
+    "terminos": [
+      {
+        "titulo": "Sobre estos términos",
+        "texto": "Al usar este sitio web o agendar una cita con VetCan aceptas estos términos. Si no estás de acuerdo, por favor no uses el sitio."
+      },
+      {
+        "titulo": "Citas",
+        "texto": "Las citas solicitadas por la web o por WhatsApp quedan confirmadas solo cuando te respondemos. Si no puedes asistir, avísanos con al menos 2 horas de anticipación para darle el espacio a otra mascota."
+      },
+      {
+        "titulo": "Precios",
+        "texto": "Los precios publicados son referenciales y pueden variar según el peso, la especie y la condición de cada paciente. Siempre te confirmamos el monto antes de realizar cualquier procedimiento. Los precios incluyen IGV."
+      },
+      {
+        "titulo": "Ofertas y promociones",
+        "texto": "Las ofertas son válidas hasta la fecha indicada o hasta agotar stock, no son acumulables con otras promociones y están sujetas a la evaluación previa del veterinario."
+      },
+      {
+        "titulo": "Tienda",
+        "texto": "Los pedidos se coordinan por WhatsApp. El stock y el costo de delivery se confirman antes de cerrar el pedido. Los medicamentos se entregan solo con indicación veterinaria cuando corresponde."
+      },
+      {
+        "titulo": "Planes de salud",
+        "texto": "Los planes se pagan por mes, no tienen permanencia mínima y se pueden cancelar en cualquier momento. Los beneficios no usados en el mes no se acumulan."
+      },
+      {
+        "titulo": "Atención médica",
+        "texto": "La información de este sitio es general y no reemplaza una consulta veterinaria. Ante una urgencia, llámanos de inmediato."
+      },
+      {
+        "titulo": "Reclamos",
+        "texto": "Si no estás conforme con nuestra atención, escríbenos por WhatsApp o a nuestro correo, o acércate a la clínica. Atenderemos tu reclamo o queja en el plazo que establece la ley."
+      }
+    ],
+    "privacidad": [
+      {
+        "titulo": "Quién trata tus datos",
+        "texto": "VetCan es responsable de los datos personales que nos compartes, conforme a la Ley N.º 29733, Ley de Protección de Datos Personales, y su reglamento."
+      },
+      {
+        "titulo": "Qué datos usamos",
+        "texto": "Tu nombre, teléfono, correo y los datos de tu mascota que nos envías para agendar citas, hacer pedidos o registrar un reclamo."
+      },
+      {
+        "titulo": "Para qué los usamos",
+        "texto": "Solo para atender tu cita, tu pedido o tu reclamo, y para recordarte vacunas y controles si así lo aceptas. No vendemos ni compartimos tus datos con terceros para publicidad."
+      },
+      {
+        "titulo": "Cuánto tiempo los guardamos",
+        "texto": "Mientras seas nuestro cliente o mientras lo exija la ley (por ejemplo, los reclamos se guardan al menos dos años)."
+      },
+      {
+        "titulo": "Tus derechos",
+        "texto": "Puedes pedir acceder, corregir, cancelar u oponerte al uso de tus datos escribiéndonos a nuestro correo. Si no te respondemos, puedes acudir a la Autoridad Nacional de Protección de Datos Personales."
+      },
+      {
+        "titulo": "Cookies",
+        "texto": "Este sitio no usa cookies de publicidad. Solo guarda en tu navegador el contenido de tu carrito de compras."
+      }
+    ]
+  },
+  "consejos": [
+    {
+      "slug": "banar-a-tu-perro-en-casa-o-en-la-veterinaria",
+      "titulo": "¿Bañar a tu perro en casa o en la veterinaria? Lo que debes saber",
+      "resumen": "Cada cuánto bañarlo, los errores más comunes al bañarlo en casa y por qué un baño en una clínica veterinaria cuida también su salud.",
+      "foto": "/img/serv-spa.webp",
+      "fecha": "2026-10-29",
+      "servicio": "spa",
+      "seoTitulo": "Cada cuánto bañar a tu perro y dónde bañarlo en Jaén",
+      "seoDescripcion": "¿Cada cuánto se baña a un perro? Errores comunes al bañarlo en casa y por qué conviene un baño en veterinaria. Baño y corte para perros en Jaén en VetCan.",
+      "secciones": [
+        {
+          "titulo": "¿Cada cuánto se baña a un perro?",
+          "texto": "La mayoría de perros necesita un baño cada 3 a 6 semanas. Bañarlo más seguido quita los aceites naturales de la piel y causa resequedad y picazón.\n\nEn Jaén, con el calor y el polvo, muchos perros se ensucian rápido. Entre baño y baño basta con cepillarlo y limpiarle las patas.",
+          "lista": [
+            "Pelo corto (labrador, pitbull): cada 4 a 6 semanas",
+            "Pelo largo (shih tzu, poodle): cada 3 a 4 semanas, con cepillado frecuente",
+            "Cachorros: cuando terminen sus vacunas"
+          ]
+        },
+        {
+          "titulo": "Los errores más comunes al bañarlo en casa",
+          "texto": "Bañar a un perro parece sencillo, pero en consulta vemos seguido problemas de piel y oídos que empezaron con un baño en casa:",
+          "lista": [
+            "Dejarlo húmedo: la causa más común de hongos, dermatitis y mal olor.",
+            "Mojarle los oídos por dentro, lo que provoca otitis.",
+            "Usar shampoo o jabón de personas, que irrita su piel.",
+            "No enjuagar bien: los restos de shampoo dan picazón.",
+            "Cortarle las uñas muy cortas y hacerlas sangrar."
+          ]
+        },
+        {
+          "titulo": "Por qué conviene bañarlo en una veterinaria",
+          "texto": "En un baño en clínica, además de dejarlo limpio, se revisa su salud: piel, oídos, dientes, uñas y bultos que a simple vista pasan desapercibidos. Muchas alergias, otitis y garrapatas se detectan así, a tiempo.",
+          "lista": [
+            "Shampoo según su tipo de piel, o medicado si lo necesita.",
+            "Secado completo con secadoras silenciosas, sin dejar humedad.",
+            "Corte de uñas y limpieza de oídos sin lastimarlo.",
+            "Un veterinario cerca por si notamos algo."
+          ]
+        },
+        {
+          "titulo": "¿Cuándo sí o sí debe ser un baño profesional?",
+          "lista": [
+            "Pelo largo con nudos o que necesita corte.",
+            "Piel sensible, alergias, hongos o dermatitis (baño medicado).",
+            "Perros muy nerviosos o difíciles de manejar.",
+            "Cachorros, perros mayores o con alguna enfermedad."
+          ]
+        },
+        {
+          "titulo": "Baño y corte para perros en Jaén",
+          "texto": "En VetCan, en Jaén, el baño lo hacemos dentro de la clínica y supervisado por veterinarios: si vemos algo en su piel, oídos o dientes, te avisamos. Agenda por WhatsApp y te decimos el precio según su tamaño y pelaje."
+        }
+      ]
+    },
+    {
+      "slug": "esterilizacion-perros-gatos-jaen",
+      "titulo": "Esterilización de perros y gatos en Jaén: edad ideal, cuidados y dudas frecuentes",
+      "resumen": "A qué edad esterilizar, qué beneficios tiene, cómo prepararlo para la cirugía y cómo cuidarlo en casa después.",
+      "foto": "/img/serv-cirugia.webp",
+      "fecha": "2026-10-29",
+      "servicio": "cirugia",
+      "seoTitulo": "Esterilización de perros y gatos en Jaén · Edad y cuidados",
+      "seoDescripcion": "¿Cuándo esterilizar a tu perro o gato? Beneficios, preparación, ayuno y cuidados después de la cirugía. Esterilización con anestesia inhalatoria en VetCan, Jaén.",
+      "secciones": [
+        {
+          "titulo": "¿A qué edad se esteriliza?",
+          "texto": "En general, desde los 6 meses de edad. En perros de razas grandes a veces conviene esperar un poco más. En gatas se puede hacer antes de su primer celo.\n\nLo ideal es pasar primero por una consulta: el veterinario revisa su salud y te dice el mejor momento según su raza y tamaño."
+        },
+        {
+          "titulo": "Beneficios de esterilizar",
+          "lista": [
+            "Evita camadas no deseadas y el abandono de cachorros en la calle.",
+            "En hembras, reduce mucho el riesgo de tumores de mama y elimina el de infecciones del útero (piometra).",
+            "En machos, reduce las ganas de escaparse, marcar territorio y pelear.",
+            "Las gatas dejan de tener celos ruidosos cada pocas semanas."
+          ]
+        },
+        {
+          "titulo": "Cómo prepararlo",
+          "texto": "Antes de operar hacemos análisis de sangre para confirmar que la anestesia sea segura.",
+          "lista": [
+            "Ayuno de comida de 8 a 12 horas y de agua de 4 horas.",
+            "Báñalo uno o dos días antes: después no podrá mojarse hasta retirar los puntos.",
+            "Trae una mantita y su collar isabelino si ya tiene uno."
+          ]
+        },
+        {
+          "titulo": "Cuidados en casa",
+          "texto": "La mayoría de perros y gatos se van a casa el mismo día. Durante unos 10 días necesita collar isabelino o ropa quirúrgica para no lamerse la herida, reposo y la medicación indicada.\n\nLlama a tu veterinario si la herida se pone roja, hinchada, sale líquido o si deja de comer."
+        },
+        {
+          "titulo": "Esterilización en Jaén con VetCan",
+          "texto": "En VetCan operamos en un quirófano equipado con anestesia inhalatoria y monitoreo de corazón, oxígeno y temperatura, y te enviamos avisos durante el proceso. Escríbenos por WhatsApp para saber el precio según el peso de tu mascota."
+        }
+      ]
+    },
+    {
+      "slug": "calendario-vacunas-perros-gatos",
+      "titulo": "Calendario de vacunas para perros y gatos",
+      "resumen": "Qué vacunas necesita tu cachorro o gatito, a qué edad se ponen y cada cuánto toca el refuerzo.",
+      "foto": "/img/serv-vacunacion.webp",
+      "fecha": "2026-10-29",
+      "servicio": "vacunacion",
+      "seoTitulo": "Calendario de vacunas para perros y gatos · Vacunación en Jaén",
+      "seoDescripcion": "Qué vacunas necesita tu perro o gato y a qué edad: polivalente, antirrábica y triple felina. Vacunación con carnet y recordatorio en VetCan, Jaén.",
+      "secciones": [
+        {
+          "titulo": "Vacunas para perros",
+          "texto": "Las vacunas protegen de enfermedades graves y muy contagiosas, como el moquillo y el parvovirus, que siguen siendo comunes en cachorros sin vacunar.",
+          "lista": [
+            "6 a 8 semanas: primera dosis de la vacuna múltiple (moquillo, parvovirus, hepatitis).",
+            "10 a 12 semanas: segunda dosis de la múltiple, con leptospirosis.",
+            "14 a 16 semanas: tercera dosis y antirrábica.",
+            "Adultos: refuerzo una vez al año."
+          ]
+        },
+        {
+          "titulo": "Vacunas para gatos",
+          "lista": [
+            "8 a 9 semanas: primera dosis de la triple felina.",
+            "12 semanas: segunda dosis de la triple felina.",
+            "16 semanas: antirrábica.",
+            "Adultos: refuerzo anual; si sale a la calle, evaluamos la de leucemia felina."
+          ]
+        },
+        {
+          "titulo": "Antes de vacunar",
+          "texto": "Tu mascota debe estar sana y desparasitada, idealmente una semana antes. Con fiebre, diarrea o vómitos no se vacuna.\n\nDespués de la vacuna puede estar un poco cansado unas 24 horas. Si notas hinchazón de la cara, vómitos o dificultad para respirar, es una urgencia."
+        },
+        {
+          "titulo": "Este calendario es una guía",
+          "texto": "Las fechas exactas dependen de la edad, el estilo de vida y la marca de la vacuna. En VetCan, en Jaén, armamos su calendario, lo anotamos en su carnet y te avisamos cuando toque el siguiente refuerzo."
+        }
+      ]
+    },
+    {
+      "slug": "garrapatas-pulgas-jaen",
+      "titulo": "Garrapatas y pulgas en Jaén: cómo proteger a tu mascota",
+      "resumen": "Con el clima cálido de Jaén, las garrapatas y pulgas están todo el año. Cómo prevenirlas, cómo quitarlas y qué señales son de alarma.",
+      "foto": "/img/serv-desparasitacion.webp",
+      "fecha": "2026-10-29",
+      "servicio": "desparasitacion",
+      "seoTitulo": "Garrapatas y pulgas en perros en Jaén · Cómo prevenirlas",
+      "seoDescripcion": "En el clima cálido de Jaén hay garrapatas y pulgas todo el año. Cómo proteger a tu perro o gato, cómo quitarlas y cuándo ir al veterinario.",
+      "secciones": [
+        {
+          "titulo": "¿Por qué hay tantas en Jaén?",
+          "texto": "Las garrapatas y pulgas se multiplican con el calor y la humedad. En Jaén, con temperaturas altas casi todo el año, no hay una temporada en la que desaparezcan: la protección debe ser continua."
+        },
+        {
+          "titulo": "No son solo una molestia",
+          "texto": "Las garrapatas pueden transmitir enfermedades de la sangre (como la ehrlichiosis) que causan fiebre, decaimiento, sangrado de nariz y anemia. Las pulgas causan alergias, picazón intensa y transmiten parásitos intestinales.",
+          "lista": [
+            "Decaimiento o fiebre",
+            "Encías pálidas",
+            "Sangrado de nariz o moretones",
+            "Picazón intensa y heridas en la piel"
+          ]
+        },
+        {
+          "titulo": "Cómo protegerlo",
+          "lista": [
+            "Antipulgas y garrapatas todo el año: pastilla, pipeta o collar, según su peso.",
+            "Revisa su pelo después de cada paseo, sobre todo orejas, cuello y entre los dedos.",
+            "Limpia y aspira su cama y los lugares donde duerme.",
+            "Desparasitación interna cada 3 meses."
+          ]
+        },
+        {
+          "titulo": "Si encuentras una garrapata",
+          "texto": "Sujétala con una pinza lo más cerca posible de la piel y jala firme y recto, sin girar. No le pongas fuego, alcohol ni aceite. Si la zona se inflama o tu mascota se ve decaída en los días siguientes, llévala al veterinario.\n\nEn VetCan, en Jaén, pesamos a tu mascota y te recomendamos el antipulgas adecuado para su peso y estilo de vida."
+        }
+      ]
+    },
+    {
+      "slug": "golpe-de-calor-en-perros",
+      "titulo": "Golpe de calor en perros: señales y qué hacer",
+      "resumen": "En días calurosos en Jaén, un perro puede sufrir un golpe de calor en minutos. Cómo reconocerlo y qué hacer mientras llegas al veterinario.",
+      "foto": "/img/serv-urgencias.webp",
+      "fecha": "2026-10-29",
+      "servicio": "urgencias",
+      "seoTitulo": "Golpe de calor en perros: síntomas y qué hacer · Urgencias Jaén",
+      "seoDescripcion": "Señales del golpe de calor en perros y qué hacer mientras llegas al veterinario. Urgencias veterinarias 24 horas en Jaén en VetCan.",
+      "secciones": [
+        {
+          "titulo": "¿Qué es el golpe de calor?",
+          "texto": "Los perros casi no sudan: se enfrían jadeando. Cuando hace mucho calor, o después de ejercicio intenso, su temperatura puede subir tanto que dañe sus órganos. Es una urgencia que puede ser mortal."
+        },
+        {
+          "titulo": "Señales de alarma",
+          "lista": [
+            "Jadeo muy fuerte y babeo espeso",
+            "Lengua y encías muy rojas o moradas",
+            "Debilidad, tambaleo o desmayo",
+            "Vómitos o diarrea",
+            "Convulsiones"
+          ]
+        },
+        {
+          "titulo": "Qué hacer mientras vienes",
+          "lista": [
+            "Llévalo a la sombra o a un lugar fresco.",
+            "Mójalo con agua fresca (no helada), sobre todo cuello, axilas y panza.",
+            "Ofrécele agua, sin obligarlo a tomar.",
+            "Llama a la veterinaria y ven de inmediato, aunque parezca que mejora."
+          ]
+        },
+        {
+          "titulo": "Cómo prevenirlo",
+          "texto": "Pasea a tu perro temprano en la mañana o al final de la tarde. Nunca lo dejes dentro de un carro, ni con las ventanas abiertas. Siempre debe tener agua fresca y sombra.\n\nLos perros de nariz chata (bulldog, pug, shih tzu), los mayores y los de pelo muy largo son los que más riesgo tienen. En VetCan, en Jaén, atendemos urgencias las 24 horas: llama al 939 857 490."
+        }
+      ]
+    },
+    {
+      "slug": "urgencia-veterinaria-jaen",
+      "titulo": "¿Qué hacer en una urgencia veterinaria en Jaén?",
+      "resumen": "Cómo saber si es una urgencia, qué hacer en los primeros minutos y qué no darle nunca a tu mascota.",
+      "foto": "/img/hospital.webp",
+      "fecha": "2026-10-29",
+      "servicio": "urgencias",
+      "seoTitulo": "Urgencia veterinaria en Jaén: qué hacer · Veterinaria 24 horas",
+      "seoDescripcion": "Cómo reconocer una urgencia veterinaria, primeros auxilios para tu perro o gato y qué no hacer. Veterinaria de urgencias 24 horas en Jaén: VetCan.",
+      "secciones": [
+        {
+          "titulo": "¿Es una urgencia?",
+          "texto": "Ve de inmediato al veterinario si tu mascota tiene alguno de estos signos:",
+          "lista": [
+            "Dificultad para respirar o encías moradas",
+            "Atropello, caída o herida que sangra mucho",
+            "Convulsiones o desmayo",
+            "Comió veneno, medicamentos de personas, chocolate o uvas",
+            "Vómitos o diarrea con sangre",
+            "Abdomen hinchado y arcadas sin vomitar",
+            "Un gato macho que no puede orinar",
+            "Parto de más de 2 horas sin que salga una cría"
+          ]
+        },
+        {
+          "titulo": "Qué hacer en los primeros minutos",
+          "lista": [
+            "Mantén la calma y llama a la veterinaria para que te esperen listos.",
+            "Si está herido, muévelo sobre una manta o una tabla.",
+            "Si comió algo tóxico, trae el envase o una foto.",
+            "Si sangra, presiona la herida con un trapo limpio."
+          ]
+        },
+        {
+          "titulo": "Lo que nunca debes hacer",
+          "texto": "No le des medicamentos para personas (como paracetamol o ibuprofeno): pueden ser mortales para perros y gatos. No le provoques el vómito sin indicación del veterinario y no esperes a ver si mejora solo."
+        },
+        {
+          "titulo": "Urgencias 24 horas en Jaén",
+          "texto": "En VetCan, en Calle Marañón 320, Jaén, atendemos urgencias las 24 horas, todos los días. Tenemos quirófano, laboratorio, rayos X y hospitalización en el mismo lugar. Llama al 939 857 490 mientras vienes."
+        }
+      ]
+    },
+    {
+      "slug": "mi-perro-se-rasca-mucho",
+      "titulo": "Mi perro se rasca mucho: causas y cuándo ir al veterinario",
+      "resumen": "Pulgas, alergias, hongos o ácaros: por qué tu perro se rasca, se lame o pierde pelo, y qué puedes hacer.",
+      "foto": "/img/serv-dermatologia.webp",
+      "fecha": "2026-10-29",
+      "servicio": "dermatologia",
+      "seoTitulo": "¿Por qué mi perro se rasca tanto? · Dermatología veterinaria en Jaén",
+      "seoDescripcion": "Causas de la picazón en perros: pulgas, alergias, hongos y ácaros. Cuándo ir al veterinario y cómo se trata. Dermatología veterinaria en Jaén en VetCan.",
+      "secciones": [
+        {
+          "titulo": "Causas más comunes",
+          "lista": [
+            "Pulgas: con una sola picadura, un perro alérgico se rasca por días.",
+            "Alergia al alimento o al ambiente (polen, polvo, pasto).",
+            "Hongos y bacterias, sobre todo si queda húmedo después del baño.",
+            "Ácaros (sarna), que causan mucha picazón y caída de pelo.",
+            "Piel seca por baños muy seguidos o shampoo inadecuado."
+          ]
+        },
+        {
+          "titulo": "¿Cuándo ir al veterinario?",
+          "texto": "Si se rasca por más de una semana, tiene heridas, costras, granitos, mal olor, caída de pelo o se sacude mucho las orejas. Cuanto antes se trate, más fácil es controlarlo."
+        },
+        {
+          "titulo": "Cómo se trata",
+          "texto": "Primero hay que encontrar la causa. En consulta de dermatología revisamos su piel y oídos y tomamos muestras (raspado, citología) en el momento. Según el resultado, el tratamiento puede incluir antipulgas, cambios en la alimentación, medicamentos y baños medicados.\n\nNo uses cremas o remedios caseros sin indicación: pueden empeorar la piel y dificultar el diagnóstico."
+        },
+        {
+          "titulo": "Dermatología veterinaria en Jaén",
+          "texto": "En VetCan tenemos consulta de dermatología y hacemos el baño medicado en nuestro spa, con el shampoo que necesita su piel. Agenda por WhatsApp."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "description": "Solo /api y /media usan Functions (cuentan para el límite diario gratis). Todo lo demás es estático: gratis e ilimitado.",
+  "include": ["/api/*", "/media/*"],
+  "exclude": []
+}

@@ -1,0 +1,38 @@
+Fotos del sitio (carpeta public/img/)
+
+Ahora mismo son fotos de muestra de Unsplash (licencia gratuita, uso comercial permitido).
+La última columna es el ID de la imagen original: https://images.unsplash.com/<ID>
+Lo más fácil es cambiarlas desde el panel (/admin): se reducen y optimizan solas al subirlas.
+Si prefieres hacerlo a mano, reemplaza el archivo con el mismo nombre (WebP). Tamaños recomendados:
+
+perro-1400.webp    Perro de la portada, fondo transparente (alto 1400 px; perro-820.webp para móvil)   photo-1693615775129-f2004d6e3e0b
+                   Si cambias el perro, ajusta los ojos en el panel: Portada → Avanzado
+fundador.webp        Fundador (vertical 4:5, 800x1000)                 photo-1637059824899-a441006a6875
+equipo-1.webp        Dra. Lucía Paredes (cuadrada, 600x600)            photo-1659353888906-adb3e0041693
+equipo-2.webp        Dr. Andrés Quispe (cuadrada)                      photo-1712215544003-af10130f8eb3
+equipo-3.webp        Dra. Sofía Ramos (cuadrada)                       photo-1721907043535-3624243c6d74
+quirofano.webp       Instalaciones (horizontal 16:10, 900x560)         photo-1770836037326-d2df574278b3
+laboratorio.webp                                                       photo-1766297246931-7b861269dab0
+rayosx.webp                                                            photo-1770836037183-e0b4471fe2c0
+hospital.webp                                                          photo-1788044908314-6a11871f9de4
+sala-gatos.webp                                                        photo-1725409796872-8b41e8eca929
+spa.webp                                                               photo-1727510190155-51abda425a82
+serv-consulta.webp        Servicios (3:2, 900x600)                    photo-1654895574745-82ef6b5970c4
+serv-vacunacion.webp                                                  photo-1700665537650-1bf37979aae0
+serv-desparasitacion.webp                                             photo-1688990397318-8f24356eef5c
+serv-cirugia.webp                                                     photo-1663108903748-590d5fa4b2d1
+serv-dental.webp                                                      photo-1661175099624-c9b9c2318e15
+serv-laboratorio.webp                                                 photo-1707944746033-0232ca340fc6
+serv-spa.webp                                                         photo-1611173622933-91942d394b04
+serv-urgencias.webp                                                   photo-1770836037275-38b44e4b101f
+prod-alimento.webp   Tienda (4:3, 600x450)                             photo-1764249453874-46864677b10e
+prod-antipulgas.webp                                                   photo-1582719366950-f23838e207e7
+prod-shampoo.webp                                                      photo-1747858989102-cca0f4dc4a11
+prod-cepillo.webp                                                      photo-1727681200723-9513e4e3c394
+prod-juguete.webp                                                      photo-1535294435445-d7249524ef2e
+prod-rascador.webp                                                     photo-1636543459630-8975a3548121
+serv-dermatologia.webp                                                 photo-1783141489057-bde41c89f607
+serv-bano-medicado.webp                                                photo-1672426637977-1c84fb473464
+
+Si borras una foto, la página muestra un recuadro con un ícono en su lugar.
+Los nombres, cargos y textos se cambian desde el panel (/admin) o en src/contenido.json.

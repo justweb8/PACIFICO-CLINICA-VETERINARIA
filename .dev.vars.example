@@ -1,0 +1,4 @@
+# Copia este archivo como .dev.vars para probar el panel en tu PC.
+ADMIN_EMAIL=correo-del-dueno@ejemplo.com
+ADMIN_SETUP_TOKEN=un-codigo-largo-y-secreto-de-al-menos-24-caracteres
+# DEPLOY_HOOK_URL=   (solo en Cloudflare: reconstruye la página al guardar)

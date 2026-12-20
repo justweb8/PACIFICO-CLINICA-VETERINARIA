@@ -1,0 +1,15 @@
+# Configuración de Cloudflare Pages + Functions.
+# El panel está APAGADO (src/ajustes.js). La base D1 y el bucket R2 están comentados para que la página
+# se publique sin crearlos. Para encender el panel sigue PANEL.md, "Activar el panel".
+name = "clinica-pacifico-web"
+compatibility_date = "2026-06-01"
+pages_build_output_dir = "dist"
+
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "clinica-pacifico-web"
+# database_id = "00000000-0000-0000-0000-000000000000"
+
+# [[r2_buckets]]
+# binding = "MEDIA"
+# bucket_name = "vetcan-media"

@@ -1,0 +1,28 @@
+{
+  "name": "clinica-pacifico-web",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite-react-ssg dev",
+    "build": "node scripts/traer-contenido.mjs && vite-react-ssg build && node scripts/sitemap.mjs",
+    "preview": "vite preview --port 4173",
+    "panel:db": "wrangler d1 execute vetcan --local --file=schema.sql",
+    "panel": "npm run build && wrangler pages dev --port 8788"
+  },
+  "dependencies": {
+    "@fontsource-variable/fredoka": "^5.3.0",
+    "@react-three/fiber": "^9.8.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^6.30.6",
+    "three": "^0.186.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.1.2",
+    "beasties": "^0.1.0",
+    "vite": "^8.3.5",
+    "vite-react-ssg": "^0.9.2",
+    "wrangler": "^4.154.0"
+  }
+}
