@@ -32,11 +32,13 @@ export async function onRequestGet({ env }) {
     const discount = Number(it.discount_percent || 0)
     const regularPrice = Number(it.regular_price ?? it.price ?? 0)
     const finalPrice = Number(it.price ?? regularPrice)
+    const stockQty = it.stock_qty == null ? null : Math.max(0, Math.floor(Number(it.stock_qty) || 0))
     return {
       ...it,
       price: finalPrice,
       regular_price: regularPrice,
       discount_percent: discount,
+      stock_qty: stockQty,
       photoUrl: it.photo ? `${SISTEMA_URL}/storage/v1/object/public/web/${it.photo}` : null,
     }
   })

@@ -42,19 +42,23 @@ export function ContenidoProvider({ children }) {
           if (!vivo || !Array.isArray(d?.items)) return
           const vivos = d.items
             .filter((it) => (it.section || (it.type === 'service' ? 'servicios' : 'tienda')) === 'tienda')
-            .map((it) => ({
-              id: String(it.id),
-              nombre: it.name,
-              categoria: it.category || 'Productos',
-              precio: Number(it.price || 0),
-              precioOriginal: Number(it.regular_price ?? it.price ?? 0),
-              descuento: Number(it.discount_percent || 0),
-              foto: it.photoUrl || '',
-              icono: 'bowl',
-              descripcion: it.description || '',
-              top: Boolean(it.featured),
-              agotado: it.stock === 'out',
-            }))
+            .map((it) => {
+              const stockQty = it.stock_qty == null ? null : Math.max(0, Math.floor(Number(it.stock_qty) || 0))
+              return {
+                id: String(it.id),
+                nombre: it.name,
+                categoria: it.category || 'Productos',
+                precio: Number(it.price || 0),
+                precioOriginal: Number(it.regular_price ?? it.price ?? 0),
+                descuento: Number(it.discount_percent || 0),
+                foto: it.photoUrl || '',
+                icono: 'bowl',
+                descripcion: it.description || '',
+                top: Boolean(it.featured),
+                stockQty,
+                agotado: it.stock === 'out' || (stockQty !== null && stockQty <= 0),
+              }
+            })
           setDatos((prev) => ({ ...prev, productos: vivos }))
         })
         .catch(() => {})

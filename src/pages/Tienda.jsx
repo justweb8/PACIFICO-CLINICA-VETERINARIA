@@ -6,7 +6,7 @@ import { CabeceraPagina, Foto, Reveal, Tilt } from '../components/ui'
 import { useCarrito } from '../components/Carrito'
 
 export function Component() {
-  const { agregar } = useCarrito()
+  const { agregar, items, maxPermitido } = useCarrito()
   const c = useContenido()
   const { precio, productos } = c
   const t = c.paginas.tienda
@@ -28,32 +28,43 @@ export function Component() {
             ))}
           </div>
           <div className="productos">
-            {lista.map((p, i) => (
-              <Reveal key={p.id} delay={(i % 3) * 80}>
-                <Tilt className="producto">
-                  {p.top && <span className="prod-etq">Más vendido</span>}
-                  {p.agotado && <span className="prod-etq prod-agotado">Agotado</span>}
-                  {!p.agotado && Number(p.descuento) > 0 && Number(p.precioOriginal) > Number(p.precio) && (
-                    <span className="prod-etq prod-desc">-{Number(p.descuento)}%</span>
-                  )}
-                  <Foto src={p.foto} alt={p.nombre} icono={p.icono} className="prod-foto" />
-                  <small>{p.categoria}</small>
-                  <h2>{p.nombre}</h2>
-                  <div className="prod-pie">
-                    <div className="prod-precios">
-                      {Number(p.descuento) > 0 && Number(p.precioOriginal) > Number(p.precio) && (
-                        <s>{precio(p.precioOriginal)}</s>
-                      )}
-                      <b>{precio(p.precio)}</b>
+            {lista.map((p, i) => {
+              const enCarrito = items[p.id] || 0
+              const max = maxPermitido(p)
+              const alTope = !p.agotado && enCarrito >= max
+              const sinAgregar = p.agotado || alTope
+              return (
+                <Reveal key={p.id} delay={(i % 3) * 80}>
+                  <Tilt className="producto">
+                    {p.top && <span className="prod-etq">Más vendido</span>}
+                    {p.agotado && <span className="prod-etq prod-agotado">Agotado</span>}
+                    {!p.agotado && Number(p.descuento) > 0 && Number(p.precioOriginal) > Number(p.precio) && (
+                      <span className="prod-etq prod-desc">-{Number(p.descuento)}%</span>
+                    )}
+                    <Foto src={p.foto} alt={p.nombre} icono={p.icono} className="prod-foto" />
+                    <small>{p.categoria}</small>
+                    <h2>{p.nombre}</h2>
+                    {p.stockQty != null && !p.agotado && (
+                      <span className="prod-stock">
+                        {p.stockQty <= 3 ? `Últimas ${p.stockQty} unid.` : `Disponible: ${p.stockQty} unid.`}
+                      </span>
+                    )}
+                    <div className="prod-pie">
+                      <div className="prod-precios">
+                        {Number(p.descuento) > 0 && Number(p.precioOriginal) > Number(p.precio) && (
+                          <s>{precio(p.precioOriginal)}</s>
+                        )}
+                        <b>{precio(p.precio)}</b>
+                      </div>
+                      <button className="btn btn-secundario btn-chico" disabled={sinAgregar} onClick={() => agregar(p.id)}>
+                        <span>{p.agotado ? 'Agotado' : alTope ? `Máx (${max})` : 'Agregar'}</span>
+                        {!sinAgregar && <Icon name="plus" size={16} />}
+                      </button>
                     </div>
-                    <button className="btn btn-secundario btn-chico" disabled={p.agotado} onClick={() => agregar(p.id)}>
-                      <span>{p.agotado ? 'Agotado' : 'Agregar'}</span>
-                      {!p.agotado && <Icon name="plus" size={16} />}
-                    </button>
-                  </div>
-                </Tilt>
-              </Reveal>
-            ))}
+                  </Tilt>
+                </Reveal>
+              )
+            })}
           </div>
         </div>
       </section>

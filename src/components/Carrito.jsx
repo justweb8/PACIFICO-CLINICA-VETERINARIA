@@ -5,18 +5,28 @@ import Icon from './Icon'
 const Ctx = createContext(null)
 const CLAVE = 'vetcan-carrito'
 
+const maxPermitido = (p) => {
+  if (!p || p.agotado) return 0
+  if (p.stockQty == null) return 99
+  return Math.min(99, Math.max(0, Math.floor(Number(p.stockQty) || 0)))
+}
+
 export function CarritoProvider({ children }) {
   const [items, setItems] = useState({})
   const [abierto, setAbierto] = useState(false)
+  const [avisoStock, setAvisoStock] = useState('')
   const { productos } = useContenido()
 
   useEffect(() => {
     try {
       const guardado = JSON.parse(localStorage.getItem(CLAVE) || '{}')
-      // Solo se aceptan productos que existen, con cantidades enteras razonables.
+      // Solo se aceptan productos existentes y dentro de su stock disponible.
       const limpio = {}
-      for (const [id, n] of Object.entries(guardado))
-        if (productos.some((p) => p.id === id) && Number.isInteger(n) && n > 0 && n < 100) limpio[id] = n
+      for (const [id, n] of Object.entries(guardado)) {
+        const prod = productos.find((p) => p.id === id)
+        const max = maxPermitido(prod)
+        if (prod && max > 0 && Number.isInteger(n) && n > 0) limpio[id] = Math.min(max, n)
+      }
       setItems(limpio)
     } catch {
       /* almacenamiento no disponible */
@@ -33,20 +43,43 @@ export function CarritoProvider({ children }) {
   }
 
   const agregar = (id) => {
-    guardar({ ...items, [id]: Math.min(99, (items[id] || 0) + 1) })
+    const prod = productos.find((p) => p.id === id)
+    const max = maxPermitido(prod)
+    const actual = items[id] || 0
+    if (max <= 0) {
+      setAvisoStock(prod ? `${prod.nombre} está agotado.` : '')
+      return
+    }
+    if (actual >= max) {
+      setAvisoStock(`Stock máximo para ${prod.nombre}: ${max} unid.`)
+      setAbierto(true)
+      return
+    }
+    setAvisoStock('')
+    guardar({ ...items, [id]: actual + 1 })
     setAbierto(true)
   }
   const cambiar = (id, d) => {
+    const prod = productos.find((p) => p.id === id)
+    const max = maxPermitido(prod)
     const n = (items[id] || 0) + d
     const nuevo = { ...items }
-    if (n <= 0) delete nuevo[id]
-    else nuevo[id] = Math.min(99, n)
+    if (n <= 0 || max <= 0) {
+      delete nuevo[id]
+      setAvisoStock('')
+    } else if (n > max) {
+      nuevo[id] = max
+      setAvisoStock(prod ? `Stock máximo para ${prod.nombre}: ${max} unid.` : '')
+    } else {
+      nuevo[id] = n
+      setAvisoStock('')
+    }
     guardar(nuevo)
   }
   const cantidad = Object.values(items).reduce((a, b) => a + b, 0)
 
   return (
-    <Ctx.Provider value={{ items, agregar, cambiar, cantidad, abierto, setAbierto, vaciar: () => guardar({}) }}>
+    <Ctx.Provider value={{ items, agregar, cambiar, cantidad, abierto, setAbierto, avisoStock, maxPermitido, vaciar: () => guardar({}) }}>
       {children}
     </Ctx.Provider>
   )
@@ -55,7 +88,7 @@ export function CarritoProvider({ children }) {
 export const useCarrito = () => useContext(Ctx)
 
 export function PanelCarrito() {
-  const { items, cambiar, abierto, setAbierto } = useCarrito()
+  const { items, cambiar, abierto, setAbierto, avisoStock, maxPermitido } = useCarrito()
   const { productos, precio, waLink, paginas, clinica } = useContenido()
   const lista = productos.filter((p) => items[p.id])
   const total = lista.reduce((s, p) => s + p.precio * items[p.id], 0)
@@ -82,6 +115,7 @@ export function PanelCarrito() {
             <Icon name="x" />
           </button>
         </div>
+        {avisoStock && <p className="carrito-aviso" role="status">{avisoStock}</p>}
         {lista.length === 0 ? (
           <p className="carrito-vacio">
             <Icon name="paw" size={40} />
@@ -90,26 +124,38 @@ export function PanelCarrito() {
         ) : (
           <>
             <ul className="carrito-lista">
-              {lista.map((p) => (
-                <li key={p.id}>
-                  <span className="carrito-ico">
-                    <Icon name={p.icono} />
-                  </span>
-                  <span className="carrito-nom">
-                    {p.nombre}
-                    <small>{precio(p.precio)}</small>
-                  </span>
-                  <span className="carrito-cant">
-                    <button onClick={() => cambiar(p.id, -1)} aria-label={`Quitar uno de ${p.nombre}`}>
-                      <Icon name="minus" size={16} />
-                    </button>
-                    <b>{items[p.id]}</b>
-                    <button onClick={() => cambiar(p.id, 1)} aria-label={`Agregar uno de ${p.nombre}`}>
-                      <Icon name="plus" size={16} />
-                    </button>
-                  </span>
-                </li>
-              ))}
+              {lista.map((p) => {
+                const max = maxPermitido(p)
+                const alTope = items[p.id] >= max
+                return (
+                  <li key={p.id}>
+                    <span className="carrito-ico">
+                      <Icon name={p.icono} />
+                    </span>
+                    <span className="carrito-nom">
+                      {p.nombre}
+                      <small>
+                        {precio(p.precio)}
+                        {p.stockQty != null && ` · Disp: ${p.stockQty}`}
+                      </small>
+                    </span>
+                    <span className="carrito-cant">
+                      <button onClick={() => cambiar(p.id, -1)} aria-label={`Quitar uno de ${p.nombre}`}>
+                        <Icon name="minus" size={16} />
+                      </button>
+                      <b>{items[p.id]}</b>
+                      <button
+                        onClick={() => cambiar(p.id, 1)}
+                        disabled={alTope}
+                        title={alTope ? `Máximo disponible: ${max}` : undefined}
+                        aria-label={`Agregar uno de ${p.nombre}`}
+                      >
+                        <Icon name="plus" size={16} />
+                      </button>
+                    </span>
+                  </li>
+                )
+              })}
             </ul>
             <div className="carrito-total">
               <span>Total</span>
