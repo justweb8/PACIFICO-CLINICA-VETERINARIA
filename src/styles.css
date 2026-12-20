@@ -1384,7 +1384,11 @@ textarea {
   opacity: 0.85;
 }
 .banda-cta .btn-primario {
-  background: var(--turquesa);
+  background: #fff;
+  color: var(--marino);
+}
+.banda-cta .btn-primario:hover {
+  background: var(--plomo-claro);
 }
 
 /* ---------- Cabecera de subpáginas ---------- */
