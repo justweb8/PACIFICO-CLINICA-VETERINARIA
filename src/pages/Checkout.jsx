@@ -98,6 +98,9 @@ export function Component() {
     await loadScript('https://checkout.culqi.com/js/v4')
     const C = window.Culqi
     if (!C) throw new Error('Culqi no cargó correctamente.')
+    const pm = resData.culqiOrderId
+      ? { tarjeta: true, yape: true, billetera: true, bancaMovil: false, agente: false, cuotealo: false }
+      : { tarjeta: true, yape: false, billetera: false, bancaMovil: false, agente: false, cuotealo: false }
     C.publicKey = resData.publicKey
     C.settings({
       title: clinica.nombre,
@@ -106,10 +109,11 @@ export function Component() {
       ...(resData.culqiOrderId ? { order: resData.culqiOrderId } : {}),
     })
     C.options({
+      lang: 'auto',
       installments: false,
-      paymentMethods: resData.culqiOrderId
-        ? { tarjeta: true, yape: true, billetera: true, pagoEfectivo: false }
-        : { tarjeta: true, yape: false, billetera: false, pagoEfectivo: false },
+      modal: true,
+      paymentMethods: pm,
+      paymentMethodsSort: Object.keys(pm),
     })
 
     window.culqi = async () => {

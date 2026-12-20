@@ -69,7 +69,7 @@ export async function onRequestPost({ request, env }) {
               phone_number: String(order.customer_phone || '999999999').replace(/\D/g, '').slice(-9) || '999999999',
             },
             expiration_date: Math.floor(Date.now() / 1000) + 600,
-            confirm: false,
+            confirm: true,
             metadata: { order_id: order.id, order_code: order.order_code },
           }),
         })
