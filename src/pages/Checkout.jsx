@@ -282,30 +282,6 @@ export function Component() {
     }
   }
 
-  async function simularSandbox(gw) {
-    if (!reserva?.order?.id) return
-    setBusy(true)
-    setErr('')
-    try {
-      const r = await fetch('/api/tienda/simular-sandbox', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          orderId: reserva.order.id,
-          gateway: gw || reserva.gateway || 'culqi',
-          methodLabel: `${(gw || reserva.gateway) === 'izipay' ? 'Izipay' : 'Culqi'} Sandbox (Tarjeta de prueba)`,
-        }),
-      })
-      const d = await r.json()
-      if (!r.ok || !d.ok) throw new Error(d?.error || 'Error al simular pago Sandbox.')
-      irAPedido(d.order)
-    } catch (ex) {
-      setErr(ex.message)
-    } finally {
-      setBusy(false)
-    }
-  }
-
   async function cancelarReservaActual() {
     if (!reserva?.order?.id) return
     setBusy(true)
@@ -549,23 +525,10 @@ export function Component() {
                       </div>
                     )}
 
-                    {reserva.mode === 'test' && (
-                      <div className="sandbox-box">
-                        <p>
-                          <strong>Pruebas Sandbox:</strong>{' '}
-                          {reserva.gatewayReady
-                            ? 'También puedes simular la aprobación instantánea sin tarjeta externa:'
-                            : 'Aún no pegaste las llaves Sandbox en KoraVet, puedes simular la compra de prueba:'}
-                        </p>
-                        <div className="sandbox-btns">
-                          <button type="button" className="btn btn-secundario" disabled={busy} onClick={() => void simularSandbox('culqi')}>
-                            <span>Simular pago aprobado (Culqi Sandbox)</span>
-                          </button>
-                          <button type="button" className="btn btn-secundario" disabled={busy} onClick={() => void simularSandbox('izipay')}>
-                            <span>Simular pago aprobado (Izipay Sandbox)</span>
-                          </button>
-                        </div>
-                      </div>
+                    {!reserva.gatewayReady && (
+                      <p className="checkout-error" role="alert">
+                        Faltan configurar las credenciales de {reserva.gateway === 'izipay' ? 'Izipay' : 'Culqi'} en KoraVet → Configuración → Tienda web y pagos.
+                      </p>
                     )}
 
                     <button type="button" className="link-simple" disabled={busy} onClick={() => void cancelarReservaActual()}>
