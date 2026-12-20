@@ -95,28 +95,48 @@ export function Component() {
   }
 
   async function iniciarCulqi(resData) {
-    await loadScript('https://checkout.culqi.com/js/v4')
-    const C = window.Culqi
-    if (!C) throw new Error('Culqi no cargó correctamente.')
+    await loadScript('https://js.culqi.com/checkout-js')
+    const Ctor = window.CulqiCheckout
     const pm = resData.culqiOrderId
       ? { tarjeta: true, yape: true, billetera: true, bancaMovil: false, agente: false, cuotealo: false }
       : { tarjeta: true, yape: false, billetera: false, bancaMovil: false, agente: false, cuotealo: false }
-    C.publicKey = resData.publicKey
-    C.settings({
+
+    const settings = {
       title: clinica.nombre,
       currency: 'PEN',
       amount: Math.round(Number(resData.order.total) * 100),
       ...(resData.culqiOrderId ? { order: resData.culqiOrderId } : {}),
-    })
-    C.options({
+    }
+    const client = {
+      email: form.customer_email.trim(),
+    }
+    const options = {
       lang: 'auto',
       installments: false,
       modal: true,
       paymentMethods: pm,
       paymentMethodsSort: Object.keys(pm),
-    })
+    }
 
-    window.culqi = async () => {
+    let instance = null
+    if (Ctor) {
+      instance = new Ctor(resData.publicKey, {
+        settings,
+        client,
+        options,
+        appearance: { theme: 'default', menuType: 'sidebar' },
+      })
+    } else if (window.Culqi) {
+      window.Culqi.publicKey = resData.publicKey
+      window.Culqi.settings(settings)
+      window.Culqi.options(options)
+      instance = window.Culqi
+    } else {
+      throw new Error('Culqi no cargó correctamente.')
+    }
+
+    const handleCulqiAction = async () => {
+      const C = instance
       if (C.token) {
         setBusy(true)
         setErr('')
@@ -171,7 +191,10 @@ export function Component() {
         setErr(C.error.user_message || C.error.merchant_message || 'Error en Culqi.')
       }
     }
-    C.open()
+
+    instance.culqi = handleCulqiAction
+    window.culqi = handleCulqiAction
+    instance.open()
   }
 
   async function iniciarIzipay(resData) {
