@@ -5,7 +5,7 @@ import { rpc } from './_koravet.js'
 export async function onRequestGet({ request, env }) {
   try {
     const sede = new URL(request.url).searchParams.get('sede')
-    const cfg = await rpc(env, 'web_store_public_config', {}, false, sede)
+    const cfg = await rpc(env, 'web_store_public_config', {}, true, sede)
     if (!cfg) return error('Tienda no autorizada o desactivada.', 403)
     return json(cfg)
   } catch (e) {
