@@ -20,6 +20,28 @@ const PASOS_DELIVERY = [
   { key: 'delivered', label: 'Entregado' },
 ]
 
+const CLAVE_ULTIMO = 'vetcan-ultimo-pedido'
+
+function leerUltimoPedido() {
+  try {
+    const raw = localStorage.getItem(CLAVE_ULTIMO)
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    return parsed?.order_code && parsed?.t ? parsed : null
+  } catch {
+    return null
+  }
+}
+
+function formatoFechaPeru(iso) {
+  if (!iso) return ''
+  try {
+    return new Date(iso).toLocaleString('es-PE', { dateStyle: 'medium', timeStyle: 'short' })
+  } catch {
+    return iso
+  }
+}
+
 function indicePaso(status, pasos) {
   if (status === 'ready' && pasos === PASOS_DELIVERY) return 1
   const idx = pasos.findIndex((p) => p.key === status)
@@ -33,15 +55,17 @@ export function Component() {
   const tokenUrl = params.get('t') || ''
 
   const [listo, setListo] = useState(false)
+  const [ultimo, setUltimo] = useState(null)
   const [codigoIn, setCodigoIn] = useState(codigoUrl)
   const [tokenIn, setTokenIn] = useState(tokenUrl)
   const [order, setOrder] = useState(null)
   const [qrSrc, setQrSrc] = useState('')
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(false)
   const [err, setErr] = useState('')
 
   useEffect(() => {
     setListo(true)
+    setUltimo(leerUltimoPedido())
   }, [])
 
   const cargar = useCallback(async (c, t) => {
@@ -55,6 +79,13 @@ export function Component() {
       const d = await r.json()
       if (!r.ok || !d.order) throw new Error(d?.error || 'Pedido no encontrado.')
       setOrder(d.order)
+      try {
+        const guardado = { order_code: d.order.order_code, t, saved_at: Date.now() }
+        localStorage.setItem(CLAVE_ULTIMO, JSON.stringify(guardado))
+        setUltimo(guardado)
+      } catch {
+        /* almacenamiento no disponible */
+      }
     } catch (e) {
       setErr(e.message)
       setOrder(null)
@@ -65,6 +96,10 @@ export function Component() {
 
   useEffect(() => {
     if (codigoUrl && tokenUrl) void cargar(codigoUrl, tokenUrl)
+    else {
+      setOrder(null)
+      setErr('')
+    }
   }, [codigoUrl, tokenUrl, cargar])
 
   useEffect(() => {
@@ -82,8 +117,10 @@ export function Component() {
 
   function buscar(e) {
     e.preventDefault()
-    if (!codigoIn.trim() || !tokenIn.trim()) return
-    setParams({ codigo: codigoIn.trim().toUpperCase(), t: tokenIn.trim() })
+    const rawCode = codigoIn.trim().toUpperCase()
+    const cod = /^\d{1,6}$/.test(rawCode) ? `PED-${rawCode.padStart(4, '0')}` : rawCode
+    if (!cod || !tokenIn.trim()) return
+    setParams({ codigo: cod, t: tokenIn.trim() })
   }
 
   const pasos = order?.delivery_type === 'delivery' ? PASOS_DELIVERY : PASOS_RECOJO
@@ -91,34 +128,65 @@ export function Component() {
 
   return (
     <>
-      <Seo titulo={`Seguimiento de pedido · ${clinica.nombre}`} descripcion="Estado de tu pedido, código QR de recojo y rastreo en Jaén." ruta="/pedido" />
-      <CabeceraPagina etiqueta="Seguimiento en vivo" titulo={listo && order ? `Pedido ${order.order_code}` : 'Rastrea tu pedido'} texto="Presenta tu QR al recoger en clínica o sigue el envío en tiempo real dentro de Jaén." />
+      <Seo titulo={`Sigue tu pedido · ${clinica.nombre}`} descripcion="Estado de tu pedido, código QR de recojo y rastreo en Jaén." ruta="/pedido" />
+      <CabeceraPagina etiqueta="Seguimiento en vivo" titulo={listo && order ? `Pedido ${order.order_code}` : 'Sigue tu pedido'} texto="Consulta el estado de tu compra, muestra tu código QR al recoger o revisa la constancia de entrega." />
       <section className="seccion crema">
         <div className="contenedor">
           {!listo ? (
             <p>Cargando estado del pedido...</p>
-          ) : !codigoUrl || !tokenUrl ? (
-            <form className="checkout-card pedido-buscar" onSubmit={buscar}>
-              <h2>Ingresa los datos de tu correo</h2>
-              <div className="campo-grid">
-                <label className="campo">
-                  <span>Código de pedido</span>
-                  <input required value={codigoIn} onChange={(e) => setCodigoIn(e.target.value)} placeholder="Ej. PED-0001" />
-                </label>
-                <label className="campo">
-                  <span>Clave de rastreo</span>
-                  <input required value={tokenIn} onChange={(e) => setTokenIn(e.target.value)} placeholder="Pegar token del correo" />
-                </label>
-              </div>
-              <button type="submit" className="btn btn-primario">Consultar pedido</button>
-            </form>
+          ) : !codigoUrl || !tokenUrl || err ? (
+            <div className="pedido-buscar-wrap">
+              {err && <p className="checkout-error" role="alert">{err}</p>}
+
+              {ultimo && !err && (
+                <div className="checkout-card pedido-reciente">
+                  <div>
+                    <span className="pedido-pagado">Último pedido en este equipo</span>
+                    <h2>{ultimo.order_code}</h2>
+                    <p className="nota">Vuelve directo a ver tu código QR o el estado actual sin escribir datos.</p>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-primario"
+                    onClick={() => setParams({ codigo: ultimo.order_code, t: ultimo.t })}
+                  >
+                    <span>Ver QR y estado</span>
+                    <Icon name="arrow" size={16} />
+                  </button>
+                </div>
+              )}
+
+              <form className="checkout-card pedido-buscar" onSubmit={buscar}>
+                <h2>Consulta tu pedido</h2>
+                <p className="nota">Ingresa el código de tu compra (ej. <strong>PED-0029</strong>) y el número de celular con el que compraste.</p>
+                <div className="campo-grid">
+                  <label className="campo">
+                    <span>Código de pedido *</span>
+                    <input
+                      required
+                      value={codigoIn}
+                      onChange={(e) => setCodigoIn(e.target.value.toUpperCase())}
+                      placeholder="Ej. PED-0029"
+                    />
+                  </label>
+                  <label className="campo">
+                    <span>Celular / WhatsApp (o clave de rastreo) *</span>
+                    <input
+                      required
+                      value={tokenIn}
+                      onChange={(e) => setTokenIn(e.target.value)}
+                      placeholder="Ej. 942000111"
+                    />
+                  </label>
+                </div>
+                <div className="pedido-buscar-acciones">
+                  <button type="submit" className="btn btn-primario">Consultar pedido</button>
+                  <Link className="btn btn-secundario" to="/tienda">Volver a la tienda</Link>
+                </div>
+              </form>
+            </div>
           ) : loading && !order ? (
             <p>Cargando estado del pedido...</p>
-          ) : err ? (
-            <div className="checkout-card">
-              <p className="checkout-error">{err}</p>
-              <Link className="btn btn-secundario" to="/tienda">Volver a la tienda</Link>
-            </div>
           ) : order ? (
             <div className="checkout-grid">
               <div className="checkout-card">
@@ -130,9 +198,14 @@ export function Component() {
                     <h2>{order.order_code}</h2>
                     {order.payment_method_label && <small>{order.payment_method_label}</small>}
                   </div>
-                  <button type="button" className="btn btn-secundario btn-chico" onClick={() => void cargar(codigoUrl, tokenUrl)}>
-                    Actualizar estado
-                  </button>
+                  <div className="pedido-head-acciones">
+                    <button type="button" className="btn btn-secundario btn-chico" onClick={() => void cargar(codigoUrl, tokenUrl)}>
+                      Actualizar estado
+                    </button>
+                    <button type="button" className="link-simple" onClick={() => setParams({})}>
+                      Consultar otro pedido
+                    </button>
+                  </div>
                 </div>
 
                 {!['cancelled', 'expired'].includes(order.status) ? (
@@ -148,7 +221,27 @@ export function Component() {
                   <p className="checkout-error">Este pedido fue {order.status === 'expired' ? 'expirado por falta de pago' : 'anulado'}.</p>
                 )}
 
-                {order.delivery_type === 'pickup' && order.payment_status === 'paid' && (
+                {order.status === 'delivered' && (
+                  <div className="pedido-evidencia">
+                    <div>
+                      <h3>Pedido entregado / recepcionado</h3>
+                      {order.delivered_at && (
+                        <p><strong>Fecha y hora:</strong> {formatoFechaPeru(order.delivered_at)}</p>
+                      )}
+                      {(order.delivered_by_name || order.courier_name) && (
+                        <p><strong>Entregado por:</strong> {order.delivered_by_name || order.courier_name}</p>
+                      )}
+                    </div>
+                    {order.delivery_photo_url && (
+                      <a href={order.delivery_photo_url} target="_blank" rel="noopener noreferrer" className="pedido-evidencia-foto">
+                        <img src={order.delivery_photo_url} alt={`Constancia de entrega ${order.order_code}`} />
+                        <span>Ver foto completa</span>
+                      </a>
+                    )}
+                  </div>
+                )}
+
+                {order.delivery_type === 'pickup' && order.payment_status === 'paid' && order.status !== 'delivered' && (
                   <div className="pedido-qr-box">
                     {qrSrc && <img src={qrSrc} alt={`QR pedido ${order.order_code}`} />}
                     <div>

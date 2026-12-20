@@ -138,10 +138,15 @@ export function PanelCarrito() {
         </div>
         {avisoStock && <p className="carrito-aviso" role="status">{avisoStock}</p>}
         {lista.length === 0 ? (
-          <p className="carrito-vacio">
+          <div className="carrito-vacio">
             <Icon name="paw" size={40} />
-            Aún no agregas nada.
-          </p>
+            <span>Aún no agregas nada.</span>
+            {TIENDA_DEL_SISTEMA && (
+              <Link className="btn btn-secundario btn-chico carrito-rastreo" to="/pedido" onClick={() => setAbierto(false)}>
+                Sigue tu pedido
+              </Link>
+            )}
+          </div>
         ) : (
           <>
             <ul className="carrito-lista">
@@ -198,6 +203,11 @@ export function PanelCarrito() {
               </a>
             )}
             <p className="nota">{paginas.tienda.nota}</p>
+            {TIENDA_DEL_SISTEMA && (
+              <Link className="link-simple carrito-rastreo-link" to="/pedido" onClick={() => setAbierto(false)}>
+                ¿Ya compraste? Sigue tu pedido y mira tu QR
+              </Link>
+            )}
           </>
         )}
       </aside>

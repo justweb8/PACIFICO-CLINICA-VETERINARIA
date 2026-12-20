@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { TIENDA_DEL_SISTEMA } from '../ajustes'
 import { useContenido } from '../contenido'
 import Icon from '../components/Icon'
 import Seo, { schemaMigas } from '../components/Seo'
@@ -26,6 +28,11 @@ export function Component() {
                 {c}
               </button>
             ))}
+            {TIENDA_DEL_SISTEMA && (
+              <Link to="/pedido" className="btn-rastreo">
+                Sigue tu pedido
+              </Link>
+            )}
           </div>
           <div className="productos">
             {lista.map((p, i) => {

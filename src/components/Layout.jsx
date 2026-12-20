@@ -4,7 +4,7 @@ import { ContenidoProvider, useContenido } from '../contenido'
 import Icon from './Icon'
 import { CarritoProvider, PanelCarrito, useCarrito } from './Carrito'
 import RastroHuellas from './RastroHuellas'
-import { LIBRO_ACTIVO, OFERTAS_ACTIVO } from '../ajustes'
+import { LIBRO_ACTIVO, OFERTAS_ACTIVO, TIENDA_DEL_SISTEMA } from '../ajustes'
 
 // Al abrir la página de cero (no con "atrás"/"adelante" ni recargar), siempre se empieza arriba:
 // React Router guardaba la posición de la visita anterior y la restauraba al volver a entrar.
@@ -149,6 +149,11 @@ function Pie() {
             <li>
               <Link to="/agendar">Agendar cita</Link>
             </li>
+            {TIENDA_DEL_SISTEMA && (
+              <li>
+                <Link to="/pedido">Sigue tu pedido</Link>
+              </li>
+            )}
           </ul>
         </div>
       </div>

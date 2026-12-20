@@ -100,6 +100,14 @@ export function Component() {
   const total = Math.round((subtotal + deliveryFee) * 100) / 100
 
   function irAPedido(ord) {
+    try {
+      localStorage.setItem(
+        'vetcan-ultimo-pedido',
+        JSON.stringify({ order_code: ord.order_code, t: ord.track_token, saved_at: Date.now() }),
+      )
+    } catch {
+      /* almacenamiento no disponible */
+    }
     vaciar()
     nav(`/pedido?codigo=${encodeURIComponent(ord.order_code)}&t=${encodeURIComponent(ord.track_token)}`)
   }
