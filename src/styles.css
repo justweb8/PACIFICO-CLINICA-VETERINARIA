@@ -2,17 +2,19 @@
 :root {
   --turquesa: #02a6a7;
   --turquesa-osc: #018586;
-  --turquesa-claro: #7cd8d9;
-  --menta: #e3f7f7;
-  --crema: #f6f9f9;
-  --marino: #016d6e;
-  --marino-osc: #293030;
+  --turquesa-claro: #85dddd;
+  --menta: #e5f7f7;
+  --crema: #f7fafa;
+  --plomo-claro: #e9efef;
+  --plomo-borde: #d3dddd;
+  --marino: #017d7e;
+  --marino-osc: #4b5757;
   --blanco: #ffffff;
-  --texto: #2c3232;
-  --texto-suave: #596363;
+  --texto: #4f5b5b;
+  --texto-suave: #758282;
   --rojo: #e5484d;
-  --sombra: 0 10px 30px -12px rgba(34, 46, 46, 0.28);
-  --sombra-alta: 0 24px 50px -18px rgba(34, 46, 46, 0.4);
+  --sombra: 0 10px 30px -12px rgba(2, 110, 112, 0.16);
+  --sombra-alta: 0 24px 50px -18px rgba(75, 87, 87, 0.22);
   --radio: 28px;
   --fuente: 'Fredoka Variable', 'Fredoka', system-ui, sans-serif;
   color-scheme: light;
@@ -121,11 +123,24 @@ textarea {
   transform: translateX(3px);
 }
 .btn-primario {
-  background: var(--marino-osc);
+  background: var(--turquesa);
   color: #fff;
 }
 .btn-primario:hover {
-  background: var(--marino);
+  background: var(--turquesa-osc);
+}
+.hero .btn-primario,
+.banda-cta .btn-primario,
+.guia-cta .btn-primario,
+.plan-pop .btn-primario {
+  background: #fff;
+  color: var(--marino);
+}
+.hero .btn-primario:hover,
+.banda-cta .btn-primario:hover,
+.guia-cta .btn-primario:hover,
+.plan-pop .btn-primario:hover {
+  background: var(--plomo-claro);
 }
 .btn-secundario {
   background: var(--turquesa);
@@ -189,8 +204,8 @@ textarea {
   gap: 6px;
   padding: 6px 14px;
   border-radius: 99px;
-  background: var(--marino-osc);
-  color: #fff;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--marino);
   font-size: 14px;
   font-weight: 500;
 }
@@ -286,9 +301,9 @@ textarea {
   transform: rotate(-12deg) scale(1.08);
 }
 .logo span {
-  font-size: 26px;
+  font-size: clamp(16px, 1.45vw, 20px);
   font-weight: 700;
-  line-height: 1;
+  line-height: 1.05;
   display: flex;
   flex-direction: column;
 }
@@ -469,8 +484,8 @@ textarea {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 75% 45%, rgba(255, 255, 255, 0.28), transparent 45%),
-    radial-gradient(circle at 10% 90%, rgba(34, 46, 46, 0.25), transparent 50%);
+  background: radial-gradient(circle at 75% 45%, rgba(255, 255, 255, 0.34), transparent 48%),
+    radial-gradient(circle at 12% 88%, rgba(233, 239, 239, 0.25), transparent 52%);
   pointer-events: none;
 }
 .hero-3d {
@@ -514,8 +529,8 @@ textarea {
 }
 .hero-titulo span:nth-child(3) {
   animation-delay: 0.24s;
-  color: var(--marino-osc);
-  text-shadow: none;
+  color: #e6efef;
+  text-shadow: 0 4px 12px rgba(1, 95, 96, 0.22);
 }
 @keyframes subir {
   from {
@@ -553,7 +568,7 @@ textarea {
   animation-name: flotar-alto;
 }
 .huellas-hero span:nth-child(3n) {
-  color: rgba(34, 46, 46, 0.45);
+  color: rgba(233, 241, 241, 0.52);
 }
 @keyframes flotar-alto {
   from {
@@ -856,7 +871,7 @@ textarea {
   position: absolute;
   right: -14px;
   top: 30px;
-  background: var(--marino-osc);
+  background: var(--turquesa);
   color: #fff;
   padding: 10px 18px;
   border-radius: 99px;
@@ -966,8 +981,8 @@ textarea {
   color: var(--turquesa);
 }
 .mvv-marino {
-  background: var(--marino-osc);
-  color: #e4f5f5;
+  background: var(--turquesa);
+  color: #fff;
 }
 .mvv-marino h3 {
   color: #fff;
@@ -1092,7 +1107,7 @@ textarea {
   margin-right: 4px;
 }
 .cuenta-caja {
-  background: var(--marino-osc);
+  background: var(--turquesa);
   color: #fff;
   border-radius: 16px;
   padding: 8px 12px;
@@ -1348,7 +1363,7 @@ textarea {
   }
 }
 .banda-cta {
-  background: var(--marino-osc);
+  background: var(--turquesa);
   color: #fff;
   border-radius: 36px;
   padding: 36px 40px;
@@ -1770,7 +1785,7 @@ textarea {
   flex: 1;
 }
 .plan-pop {
-  background: var(--marino-osc);
+  background: var(--turquesa);
   color: #fff;
   transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(-10px);
 }
@@ -1878,7 +1893,7 @@ textarea {
   box-shadow: var(--sombra);
 }
 .filtros button.on {
-  background: var(--marino-osc);
+  background: var(--turquesa);
   color: #fff;
 }
 .productos {
@@ -2331,9 +2346,9 @@ textarea {
 
 /* ---------- Pie ---------- */
 .pie {
-  background: var(--marino-osc);
-  color: #d2e4e4;
-  padding: 70px 0 30px;
+  background: var(--plomo-claro);
+  color: var(--texto);
+  padding: 70px 0 36px;
   position: relative;
 }
 .pie-grid {
@@ -2348,9 +2363,10 @@ textarea {
   border-radius: 20px;
   padding: 10px 16px;
   margin-bottom: 16px;
+  box-shadow: 0 6px 18px -10px rgba(75, 87, 87, 0.18);
 }
 .pie h2 {
-  color: #fff;
+  color: var(--marino);
   font-size: 20px;
   text-transform: uppercase;
 }
@@ -2364,21 +2380,21 @@ textarea {
   align-items: center;
 }
 .pie a:hover {
-  color: var(--turquesa-claro);
+  color: var(--marino);
 }
 .pie p {
   display: flex;
   gap: 8px;
 }
 .pie .horario li {
-  border-color: rgba(255, 255, 255, 0.15);
+  border-color: var(--plomo-borde);
 }
 .pie .horario b {
-  color: #fff;
+  color: var(--marino-osc);
   font-weight: 500;
 }
 .pie .horario-24 b {
-  color: var(--turquesa-claro);
+  color: var(--turquesa-osc);
 }
 .redes {
   display: flex;
@@ -2389,8 +2405,10 @@ textarea {
   height: 44px;
   justify-content: center;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.1);
-  transition: background 0.2s, transform 0.2s;
+  background: #fff;
+  color: var(--marino);
+  box-shadow: 0 4px 12px -6px rgba(75, 87, 87, 0.2);
+  transition: background 0.2s, color 0.2s, transform 0.2s;
 }
 .redes a:hover {
   background: var(--turquesa);
@@ -2411,13 +2429,14 @@ textarea {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 10px;
-  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  border-top: 1px solid var(--plomo-borde);
   margin-top: 40px;
   padding-top: 20px;
+  padding-right: 72px;
   font-size: 14px;
 }
 .pie-credito a {
-  color: #fff;
+  color: var(--marino);
   font-weight: 600;
   text-decoration: underline;
   text-decoration-color: var(--turquesa);
@@ -2486,10 +2505,10 @@ textarea {
     gap: 4px;
     padding: 12px 6px;
     border-radius: 16px;
-    background: rgba(255, 255, 255, 0.08);
+    background: #fff;
     font-size: 14px;
     font-weight: 600;
-    color: #fff;
+    color: var(--marino);
   }
   .pie-largo {
     display: none;
@@ -2858,7 +2877,7 @@ textarea {
   margin-top: 40px;
   padding: 30px;
   border-radius: var(--radio);
-  background: var(--marino-osc);
+  background: var(--turquesa);
   color: #fff;
 }
 .guia-cta h2 {

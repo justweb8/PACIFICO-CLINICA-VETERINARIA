@@ -4,8 +4,8 @@
     "url": "https://vetcan.pages.dev"
   },
   "clinica": {
-    "nombre": "VetCan",
-    "lema": "Clínica Veterinaria & Spa",
+    "nombre": "Clínica Veterinaria Pacífico",
+    "lema": "Salud y cuidado animal",
     "descripcion": "Clínica veterinaria en Jaén, Cajamarca, para perros y gatos: consultas, vacunas, cirugía y esterilización, rayos X, ecografía, laboratorio, hospitalización y urgencias 24 horas. También baño y corte en nuestro spa.",
     "telefono": "939 857 490",
     "telefonoUrgencias": "939 857 490",
@@ -178,7 +178,7 @@
     "oferSobretitulo": "Ofertas del mes",
     "oferTitulo": "Cuidar cuesta menos",
     "oferBoton": "Ver todas las ofertas",
-    "explorarSobretitulo": "Explora VetCan",
+    "explorarSobretitulo": "Explora Clínica Veterinaria Pacífico",
     "explorarTitulo": "¿A dónde vamos?",
     "accesos": [
       {
@@ -223,15 +223,15 @@
     "ctaTitulo": "¿Le toca su chequeo?",
     "ctaTexto": "Agenda su consulta en un minuto y te confirmamos por WhatsApp. Si es una urgencia, llámanos directo.",
     "ctaBoton": "Agendar cita",
-    "seoTitulo": "Veterinaria en Jaén · VetCan Clínica Veterinaria y Spa",
+    "seoTitulo": "Veterinaria en Jaén · Clínica Veterinaria Pacífico",
     "seoDescripcion": "Clínica veterinaria en Jaén, Cajamarca: consulta, vacunas, cirugía y esterilización, rayos X, ecografía, laboratorio, urgencias 24 h y baño para perros y gatos."
   },
   "fundador": {
     "nombre": "Dr. Carlos Mendoza",
     "cargo": "Médico veterinario · Fundador y director",
     "foto": "/img/fundador.webp",
-    "cita": "Fundé VetCan para que cada mascota reciba la misma medicina seria que esperaríamos para un miembro de la familia, explicada con paciencia y sin estrés.",
-    "bio": "Médico veterinario con más de 8 años de experiencia en medicina interna y cirugía de pequeñas especies. Se formó en la Universidad Nacional Mayor de San Marcos y se especializó en cirugía de tejidos blandos. Fundó VetCan en Jaén y hoy dirige una clínica con quirófano, laboratorio, imágenes, hospitalización y un equipo de cuatro médicos veterinarios que comparten una misma idea: diagnóstico preciso, tratamiento honesto y trato cariñoso.",
+    "cita": "Fundé Clínica Veterinaria Pacífico para que cada mascota reciba la misma medicina seria que esperaríamos para un miembro de la familia, explicada con paciencia y sin estrés.",
+    "bio": "Médico veterinario con más de 8 años de experiencia en medicina interna y cirugía de pequeñas especies. Se formó en la Universidad Nacional Mayor de San Marcos y se especializó en cirugía de tejidos blandos. Fundó Clínica Veterinaria Pacífico en Jaén y hoy dirige una clínica con quirófano, laboratorio, imágenes, hospitalización y un equipo de cuatro médicos veterinarios que comparten una misma idea: diagnóstico preciso, tratamiento honesto y trato cariñoso.",
     "datos": [
       "CMVP 12345",
       "Cirugía de tejidos blandos",
@@ -385,7 +385,7 @@
         }
       ],
       "seoTitulo": "Vacunación de perros y gatos en Jaén",
-      "seoDescripcion": "Vacunas para cachorros, perros y gatos en Jaén: polivalente, antirrábica y triple felina, con carnet y recordatorio. VetCan, clínica veterinaria."
+      "seoDescripcion": "Vacunas para cachorros, perros y gatos en Jaén: polivalente, antirrábica y triple felina, con carnet y recordatorio. Clínica Veterinaria Pacífico, clínica veterinaria."
     },
     {
       "slug": "desparasitacion",
@@ -1129,10 +1129,10 @@
       "texto": "Promociones nuevas cada mes. Reserva antes de que se acaben.",
       "nota": "Promociones no acumulables. Sujetas a evaluación previa del veterinario.",
       "seoTitulo": "Ofertas veterinarias en Jaén",
-      "seoDescripcion": "Promociones de la clínica veterinaria VetCan en Jaén: vacunación, esterilización, chequeo senior, limpieza dental y baño con descuento."
+      "seoDescripcion": "Promociones de la Clínica Veterinaria Pacífico en Jaén: vacunación, esterilización, chequeo senior, limpieza dental y baño con descuento."
     },
     "planes": {
-      "etiqueta": "Club VetCan",
+      "etiqueta": "Club Clínica Veterinaria Pacífico",
       "titulo": "Planes de salud",
       "texto": "Muy pronto: un pago mensual y tu mascota siempre al día con sus consultas, vacunas y desparasitación.",
       "nota": "Los planes estarán disponibles muy pronto. Pregúntanos por WhatsApp y te avisamos cuando abran.",
@@ -1142,11 +1142,11 @@
     },
     "tienda": {
       "etiqueta": "Tienda",
-      "titulo": "Llévate VetCan a casa",
+      "titulo": "Llévate Clínica Veterinaria Pacífico a casa",
       "texto": "Lo mismo que recomendamos en consulta, listo para pedir.",
       "nota": "Confirmamos stock y entrega por WhatsApp. Recojo en tienda o delivery.",
       "seoTitulo": "Tienda para mascotas en Jaén",
-      "seoDescripcion": "Alimento clínico, antipulgas, higiene y juguetes para perros y gatos en Jaén. Pide por WhatsApp a VetCan y recoge en la clínica o recíbelo en casa."
+      "seoDescripcion": "Alimento clínico, antipulgas, higiene y juguetes para perros y gatos en Jaén. Pide por WhatsApp a Clínica Veterinaria Pacífico y recoge en la clínica o recíbelo en casa."
     },
     "nosotros": {
       "etiqueta": "Nosotros",
@@ -1157,7 +1157,7 @@
       "equipoTitulo": "Nuestros veterinarios",
       "equipoBoton": "Agenda con nosotros",
       "seoTitulo": "Nuestros médicos veterinarios en Jaén",
-      "seoDescripcion": "Conoce al fundador y al equipo de médicos veterinarios de VetCan en Jaén. Nuestra misión, visión y valores."
+      "seoDescripcion": "Conoce al fundador y al equipo de médicos veterinarios de Clínica Veterinaria Pacífico en Jaén. Nuestra misión, visión y valores."
     },
     "agendar": {
       "etiqueta": "Agendar",
@@ -1184,7 +1184,7 @@
       "urgenciaTitulo": "¿Es una urgencia?",
       "urgenciaTexto": "No esperes respuesta. Llámanos directo, atendemos las 24 horas.",
       "seoTitulo": "Agendar cita veterinaria en Jaén",
-      "seoDescripcion": "Agenda una consulta veterinaria, cirugía, vacuna o baño en VetCan, Jaén, en un minuto. Te confirmamos por WhatsApp.",
+      "seoDescripcion": "Agenda una consulta veterinaria, cirugía, vacuna o baño en Clínica Veterinaria Pacífico, Jaén, en un minuto. Te confirmamos por WhatsApp.",
       "diasSinCitas": [
         0
       ]
@@ -1194,7 +1194,7 @@
       "titulo": "Ven a visitarnos",
       "whatsappTexto": "Respuesta en minutos",
       "seoTitulo": "Contacto y ubicación · Veterinaria en Jaén",
-      "seoDescripcion": "Dirección, teléfono, WhatsApp, horario y urgencias veterinarias 24 h de VetCan en Jaén, Cajamarca."
+      "seoDescripcion": "Dirección, teléfono, WhatsApp, horario y urgencias veterinarias 24 h de Clínica Veterinaria Pacífico en Jaén, Cajamarca."
     },
     "preguntas": {
       "sobretitulo": "Preguntas",
@@ -1210,12 +1210,12 @@
       "titulo": "Consejos para tu mascota",
       "texto": "Guías escritas por nuestros veterinarios para cuidar a tu perro o gato en Jaén: salud, prevención, baño y urgencias.",
       "seoTitulo": "Consejos veterinarios para perros y gatos en Jaén",
-      "seoDescripcion": "Guías de la clínica veterinaria VetCan en Jaén: cómo bañar a tu perro, vacunas, esterilización, garrapatas, golpe de calor y qué hacer en una urgencia."
+      "seoDescripcion": "Guías de la Clínica Veterinaria Pacífico en Jaén: cómo bañar a tu perro, vacunas, esterilización, garrapatas, golpe de calor y qué hacer en una urgencia."
     }
   },
   "mensajes": {
-    "consulta": "Hola VetCan, tengo una consulta.",
-    "cita": "Hola VetCan, quiero agendar una cita."
+    "consulta": "Hola Clínica Veterinaria Pacífico, tengo una consulta.",
+    "cita": "Hola Clínica Veterinaria Pacífico, quiero agendar una cita."
   },
   "pie": {
     "urgencias": "24 h, todos los días",
@@ -1227,14 +1227,14 @@
     }
   },
   "legal": {
-    "razonSocial": "VetCan S.A.C.",
+    "razonSocial": "Clínica Veterinaria Pacífico",
     "ruc": "20000000000",
     "direccionFiscal": "Calle Marañón 320, Jaén, Cajamarca",
     "actualizado": "2026-10-27",
     "terminos": [
       {
         "titulo": "Sobre estos términos",
-        "texto": "Al usar este sitio web o agendar una cita con VetCan aceptas estos términos. Si no estás de acuerdo, por favor no uses el sitio."
+        "texto": "Al usar este sitio web o agendar una cita con Clínica Veterinaria Pacífico aceptas estos términos. Si no estás de acuerdo, por favor no uses el sitio."
       },
       {
         "titulo": "Citas",
@@ -1268,7 +1268,7 @@
     "privacidad": [
       {
         "titulo": "Quién trata tus datos",
-        "texto": "VetCan es responsable de los datos personales que nos compartes, conforme a la Ley N.º 29733, Ley de Protección de Datos Personales, y su reglamento."
+        "texto": "Clínica Veterinaria Pacífico es responsable de los datos personales que nos compartes, conforme a la Ley N.º 29733, Ley de Protección de Datos Personales, y su reglamento."
       },
       {
         "titulo": "Qué datos usamos",
@@ -1344,7 +1344,7 @@
         },
         {
           "titulo": "Baño y corte para perros en Jaén",
-          "texto": "En VetCan, en Jaén, el baño lo hacemos dentro de la clínica y supervisado por veterinarios: si vemos algo en su piel, oídos o dientes, te avisamos. Agenda por WhatsApp y te decimos el precio según su tamaño y pelaje."
+          "texto": "En Clínica Veterinaria Pacífico, en Jaén, el baño lo hacemos dentro de la clínica y supervisado por veterinarios: si vemos algo en su piel, oídos o dientes, te avisamos. Agenda por WhatsApp y te decimos el precio según su tamaño y pelaje."
         }
       ]
     },
@@ -1356,7 +1356,7 @@
       "fecha": "2026-10-29",
       "servicio": "cirugia",
       "seoTitulo": "Esterilización de perros y gatos en Jaén · Edad y cuidados",
-      "seoDescripcion": "¿Cuándo esterilizar a tu perro o gato? Beneficios, preparación, ayuno y cuidados después de la cirugía. Esterilización con anestesia inhalatoria en VetCan, Jaén.",
+      "seoDescripcion": "¿Cuándo esterilizar a tu perro o gato? Beneficios, preparación, ayuno y cuidados después de la cirugía. Esterilización con anestesia inhalatoria en Clínica Veterinaria Pacífico, Jaén.",
       "secciones": [
         {
           "titulo": "¿A qué edad se esteriliza?",
@@ -1385,8 +1385,8 @@
           "texto": "La mayoría de perros y gatos se van a casa el mismo día. Durante unos 10 días necesita collar isabelino o ropa quirúrgica para no lamerse la herida, reposo y la medicación indicada.\n\nLlama a tu veterinario si la herida se pone roja, hinchada, sale líquido o si deja de comer."
         },
         {
-          "titulo": "Esterilización en Jaén con VetCan",
-          "texto": "En VetCan operamos en un quirófano equipado con anestesia inhalatoria y monitoreo de corazón, oxígeno y temperatura, y te enviamos avisos durante el proceso. Escríbenos por WhatsApp para saber el precio según el peso de tu mascota."
+          "titulo": "Esterilización en Jaén con Clínica Veterinaria Pacífico",
+          "texto": "En Clínica Veterinaria Pacífico operamos en un quirófano equipado con anestesia inhalatoria y monitoreo de corazón, oxígeno y temperatura, y te enviamos avisos durante el proceso. Escríbenos por WhatsApp para saber el precio según el peso de tu mascota."
         }
       ]
     },
@@ -1398,7 +1398,7 @@
       "fecha": "2026-10-29",
       "servicio": "vacunacion",
       "seoTitulo": "Calendario de vacunas para perros y gatos · Vacunación en Jaén",
-      "seoDescripcion": "Qué vacunas necesita tu perro o gato y a qué edad: polivalente, antirrábica y triple felina. Vacunación con carnet y recordatorio en VetCan, Jaén.",
+      "seoDescripcion": "Qué vacunas necesita tu perro o gato y a qué edad: polivalente, antirrábica y triple felina. Vacunación con carnet y recordatorio en Clínica Veterinaria Pacífico, Jaén.",
       "secciones": [
         {
           "titulo": "Vacunas para perros",
@@ -1425,7 +1425,7 @@
         },
         {
           "titulo": "Este calendario es una guía",
-          "texto": "Las fechas exactas dependen de la edad, el estilo de vida y la marca de la vacuna. En VetCan, en Jaén, armamos su calendario, lo anotamos en su carnet y te avisamos cuando toque el siguiente refuerzo."
+          "texto": "Las fechas exactas dependen de la edad, el estilo de vida y la marca de la vacuna. En Clínica Veterinaria Pacífico, en Jaén, armamos su calendario, lo anotamos en su carnet y te avisamos cuando toque el siguiente refuerzo."
         }
       ]
     },
@@ -1464,7 +1464,7 @@
         },
         {
           "titulo": "Si encuentras una garrapata",
-          "texto": "Sujétala con una pinza lo más cerca posible de la piel y jala firme y recto, sin girar. No le pongas fuego, alcohol ni aceite. Si la zona se inflama o tu mascota se ve decaída en los días siguientes, llévala al veterinario.\n\nEn VetCan, en Jaén, pesamos a tu mascota y te recomendamos el antipulgas adecuado para su peso y estilo de vida."
+          "texto": "Sujétala con una pinza lo más cerca posible de la piel y jala firme y recto, sin girar. No le pongas fuego, alcohol ni aceite. Si la zona se inflama o tu mascota se ve decaída en los días siguientes, llévala al veterinario.\n\nEn Clínica Veterinaria Pacífico, en Jaén, pesamos a tu mascota y te recomendamos el antipulgas adecuado para su peso y estilo de vida."
         }
       ]
     },
@@ -1503,7 +1503,7 @@
         },
         {
           "titulo": "Cómo prevenirlo",
-          "texto": "Pasea a tu perro temprano en la mañana o al final de la tarde. Nunca lo dejes dentro de un carro, ni con las ventanas abiertas. Siempre debe tener agua fresca y sombra.\n\nLos perros de nariz chata (bulldog, pug, shih tzu), los mayores y los de pelo muy largo son los que más riesgo tienen. En VetCan, en Jaén, atendemos urgencias las 24 horas: llama al 939 857 490."
+          "texto": "Pasea a tu perro temprano en la mañana o al final de la tarde. Nunca lo dejes dentro de un carro, ni con las ventanas abiertas. Siempre debe tener agua fresca y sombra.\n\nLos perros de nariz chata (bulldog, pug, shih tzu), los mayores y los de pelo muy largo son los que más riesgo tienen. En Clínica Veterinaria Pacífico, en Jaén, atendemos urgencias las 24 horas: llama al 939 857 490."
         }
       ]
     },
@@ -1546,7 +1546,7 @@
         },
         {
           "titulo": "Urgencias 24 horas en Jaén",
-          "texto": "En VetCan, en Calle Marañón 320, Jaén, atendemos urgencias las 24 horas, todos los días. Tenemos quirófano, laboratorio, rayos X y hospitalización en el mismo lugar. Llama al 939 857 490 mientras vienes."
+          "texto": "En Clínica Veterinaria Pacífico, en Calle Marañón 320, Jaén, atendemos urgencias las 24 horas, todos los días. Tenemos quirófano, laboratorio, rayos X y hospitalización en el mismo lugar. Llama al 939 857 490 mientras vienes."
         }
       ]
     },
@@ -1580,7 +1580,7 @@
         },
         {
           "titulo": "Dermatología veterinaria en Jaén",
-          "texto": "En VetCan tenemos consulta de dermatología y hacemos el baño medicado en nuestro spa, con el shampoo que necesita su piel. Agenda por WhatsApp."
+          "texto": "En Clínica Veterinaria Pacífico tenemos consulta de dermatología y hacemos el baño medicado en nuestro spa, con el shampoo que necesita su piel. Agenda por WhatsApp."
         }
       ]
     }

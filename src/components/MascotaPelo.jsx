@@ -151,17 +151,17 @@ function SecadoraSVG() {
     <svg viewBox="0 0 160 124" width="150" height="116" aria-hidden="true">
       <defs>
         <linearGradient id="sec-cuerpo" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#02a6a7" />
-          <stop offset="0.45" stopColor="#016d6e" />
-          <stop offset="1" stopColor="#293030" />
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset="0.55" stopColor="#e8efef" />
+          <stop offset="1" stopColor="#cfd9d9" />
         </linearGradient>
         <linearGradient id="sec-mango" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#3b4242" />
-          <stop offset="0.5" stopColor="#4f5858" />
-          <stop offset="1" stopColor="#293030" />
+          <stop offset="0" stopColor="#dce5e5" />
+          <stop offset="0.5" stopColor="#f2f6f6" />
+          <stop offset="1" stopColor="#c4d0d0" />
         </linearGradient>
         <linearGradient id="sec-boca" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#7cd8d9" />
+          <stop offset="0" stopColor="#85dddd" />
           <stop offset="1" stopColor="#02a6a7" />
         </linearGradient>
       </defs>
@@ -176,16 +176,16 @@ function SecadoraSVG() {
       <rect x="99" y="72" width="9" height="16" rx="4" transform="rotate(-13 103 80)" fill="#02a6a7" />
       <path d="M30 24 L92 14 a28 28 0 0 1 0 56 L30 60z" fill="url(#sec-cuerpo)" />
       <rect x="8" y="26" width="26" height="32" rx="6" fill="url(#sec-boca)" />
-      <rect x="8" y="26" width="5" height="32" rx="2.5" fill="#e3f7f7" />
+      <rect x="8" y="26" width="5" height="32" rx="2.5" fill="#e5f7f7" />
       <rect x="31" y="22" width="5" height="40" rx="2.5" fill="#02a6a7" />
-      <circle cx="106" cy="42" r="17" fill="#e3f7f7" />
+      <circle cx="106" cy="42" r="17" fill="#e5f7f7" />
       <circle cx="106" cy="42" r="17" fill="none" stroke="#02a6a7" strokeWidth="3" />
       <g className="aspas">
-        <path d="M106 42 l0 -12 a12 12 0 0 1 9 4z M106 42 l12 0 a12 12 0 0 1 -4 9z M106 42 l0 12 a12 12 0 0 1 -9 -4z M106 42 l-12 0 a12 12 0 0 1 4 -9z" fill="#293030" opacity="0.75" />
+        <path d="M106 42 l0 -12 a12 12 0 0 1 9 4z M106 42 l12 0 a12 12 0 0 1 -4 9z M106 42 l0 12 a12 12 0 0 1 -9 -4z M106 42 l-12 0 a12 12 0 0 1 4 -9z" fill="#758282" opacity="0.8" />
       </g>
-      <circle cx="106" cy="42" r="3.5" fill="#293030" />
-      <path d="M40 22 L90 15" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity="0.35" />
-      <path d="M116 116 q10 6 4 14" fill="none" stroke="#293030" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="106" cy="42" r="3.5" fill="#018586" />
+      <path d="M40 22 L90 15" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity="0.7" />
+      <path d="M116 116 q10 6 4 14" fill="none" stroke="#cbd5d5" strokeWidth="3" strokeLinecap="round" />
     </svg>
   )
 }
