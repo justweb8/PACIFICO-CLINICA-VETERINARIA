@@ -1,4 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { TIENDA_DEL_SISTEMA } from '../ajustes'
 import { useContenido } from '../contenido'
 import Icon from './Icon'
 
@@ -161,10 +163,23 @@ export function PanelCarrito() {
               <span>Total</span>
               <b>{precio(total)}</b>
             </div>
-            <a className="btn btn-primario btn-ancho" href={waLink(pedido)} target="_blank" rel="noopener noreferrer">
-              <span>Pedir por WhatsApp</span>
-              <Icon name="whatsapp" size={18} />
-            </a>
+            {TIENDA_DEL_SISTEMA ? (
+              <>
+                <Link className="btn btn-primario btn-ancho" to="/checkout" onClick={() => setAbierto(false)}>
+                  <span>Ir a pagar y elegir entrega</span>
+                  <Icon name="arrow" size={18} />
+                </Link>
+                <a className="btn btn-secundario btn-ancho carrito-wa-alt" href={waLink(pedido)} target="_blank" rel="noopener noreferrer">
+                  <span>O pedir por WhatsApp</span>
+                  <Icon name="whatsapp" size={18} />
+                </a>
+              </>
+            ) : (
+              <a className="btn btn-primario btn-ancho" href={waLink(pedido)} target="_blank" rel="noopener noreferrer">
+                <span>Pedir por WhatsApp</span>
+                <Icon name="whatsapp" size={18} />
+              </a>
+            )}
             <p className="nota">{paginas.tienda.nota}</p>
           </>
         )}

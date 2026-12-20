@@ -30,7 +30,7 @@ recorrer(DIST)
 const rutas = htmls
   .map((p) => '/' + relative(DIST, p).split(sep).join('/').replace(/index\.html$/, '').replace(/\.html$/, ''))
   .map((r) => (r.length > 1 ? r.replace(/\/$/, '') : r))
-  .filter((r) => !r.startsWith('/404') && !r.startsWith('/admin'))
+  .filter((r) => !r.startsWith('/404') && !r.startsWith('/admin') && !r.startsWith('/checkout') && !r.startsWith('/pedido'))
   .sort()
 
 const hoy = new Date().toISOString().slice(0, 10)
