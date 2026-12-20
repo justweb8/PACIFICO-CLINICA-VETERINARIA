@@ -227,15 +227,15 @@
     "seoDescripcion": "Clínica veterinaria en Jaén, Cajamarca: consulta, vacunas, cirugía y esterilización, rayos X, ecografía, laboratorio, urgencias 24 h y baño para perros y gatos."
   },
   "fundador": {
-    "nombre": "Dr. Carlos Mendoza",
-    "cargo": "Médico veterinario · Fundador y director",
+    "nombre": "Dr. Elkin Pérez Olivos",
+    "cargo": "Médico veterinario · Fundador y director médico",
     "foto": "/img/fundador.webp",
-    "cita": "Fundé Clínica Veterinaria Pacífico para que cada mascota reciba la misma medicina seria que esperaríamos para un miembro de la familia, explicada con paciencia y sin estrés.",
-    "bio": "Médico veterinario con más de 8 años de experiencia en medicina interna y cirugía de pequeñas especies. Se formó en la Universidad Nacional Mayor de San Marcos y se especializó en cirugía de tejidos blandos. Fundó Clínica Veterinaria Pacífico en Jaén y hoy dirige una clínica con quirófano, laboratorio, imágenes, hospitalización y un equipo de cuatro médicos veterinarios que comparten una misma idea: diagnóstico preciso, tratamiento honesto y trato cariñoso.",
+    "cita": "Nuestro compromiso es ofrecer una medicina veterinaria de excelencia, combinando experiencia profesional, tecnología médica de vanguardia y un trato humano para mejorar la calidad de vida de nuestros pacientes.",
+    "bio": "Médico veterinario formado en la Universidad Nacional de Cajamarca en medicina de animales menores, con 15 años de experiencia profesional en medicina de perros y gatos. Como fundador y director de Clínica Veterinaria Pacífico, lidera un equipo médico comprometido con brindar una atención integral y especializada, respaldada por tecnología médica avanzada, conocimiento científico, ética profesional y una profunda vocación por la salud y el bienestar animal.",
     "datos": [
-      "CMVP 12345",
-      "Cirugía de tejidos blandos",
-      "+5,000 cirugías"
+      "CMVP 8274",
+      "Universidad Nacional de Cajamarca",
+      "15 años de experiencia"
     ]
   },
   "mision": "Cuidar la salud de perros y gatos con medicina veterinaria de calidad: prevenir, diagnosticar a tiempo y tratar con ética, explicando cada paso a su familia y con un trato libre de estrés.",
@@ -250,7 +250,7 @@
   ],
   "cifras": [
     {
-      "valor": 8,
+      "valor": 15,
       "sufijo": "",
       "etiqueta": "años de experiencia"
     },
@@ -1049,7 +1049,7 @@
       "estrellas": 5
     },
     {
-      "texto": "El Dr. Mendoza operó a Rocky de una masa y nos mandaba fotos de cómo se recuperaba. Se nota que ama lo que hace.",
+      "texto": "El Dr. Elkin operó a Rocky de una masa y nos mandaba fotos de cómo se recuperaba. Se nota que ama lo que hace.",
       "autor": "Carla G.",
       "mascota": "Rocky, bulldog",
       "estrellas": 5
