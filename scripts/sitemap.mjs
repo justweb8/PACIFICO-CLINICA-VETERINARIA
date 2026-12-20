@@ -13,7 +13,7 @@ rmSync(join(DIST, '.vite'), { recursive: true, force: true })
 // Lo que está apagado en src/ajustes.js no se publica (nada lo enlaza, pero así ni siquiera existe).
 const ajustes = readFileSync('src/ajustes.js', 'utf8')
 const apagado = (nombre) => new RegExp(`${nombre}\\s*=\\s*false`).test(ajustes)
-const sobrantes = [...(apagado('PANEL_ACTIVO') ? ['Panel-'] : []), ...(apagado('LIBRO_ACTIVO') ? ['LibroReclamaciones-'] : [])]
+const sobrantes = [...(apagado('PANEL_ACTIVO') ? ['Panel-'] : []), ...(apagado('LIBRO_ACTIVO') ? ['LibroReclamaciones-'] : []), ...(apagado('OFERTAS_ACTIVO') ? ['Ofertas-'] : [])]
 for (const f of readdirSync(join(DIST, 'assets'))) if (sobrantes.some((p) => f.startsWith(p))) rmSync(join(DIST, 'assets', f))
 
 const htmls = []

@@ -9,3 +9,8 @@ export const PANEL_ACTIVO = false
 //        Hoy la tienda solo arma el pedido y lo deriva a WhatsApp (no se paga en la web).
 // true:  vuelve a aparecer. Revisa también el texto "Reclamos" de los términos en contenido.json.
 export const LIBRO_ACTIVO = false
+
+// Interruptor de la sección Ofertas (/ofertas y bloque en portada).
+// false: oculta Ofertas del menú, portada, pie y rutas públicas.
+// true:  vuelve a mostrar la sección Ofertas.
+export const OFERTAS_ACTIVO = false

@@ -6,6 +6,7 @@ import Icon from '../components/Icon'
 import Seo, { schemaClinica, schemaWeb } from '../components/Seo'
 import { Boton, Contador, CuentaRegresiva, Foto, HuellasFlotantes, Ola, Reveal, Tilt, useOfertasVigentes } from '../components/ui'
 import MascotaPelo from '../components/MascotaPelo'
+import { OFERTAS_ACTIVO } from '../ajustes'
 
 const Hero3D = lazy(() => import('../components/Hero3D'))
 
@@ -317,43 +318,45 @@ export function Component() {
         </div>
       </section>
 
-      <section className="seccion crema" aria-labelledby="t-ofer">
-        <Ola color="var(--crema)" arriba />
-        <div className="contenedor">
-          <div className="ofer-cab">
-            <Reveal>
-              <span className="sobretitulo">{t.oferSobretitulo}</span>
-              <h2 id="t-ofer" className="titulo-lg">
-                {t.oferTitulo}
-              </h2>
-            </Reveal>
-            <CuentaRegresiva fin={c.ofertasFin} ciclo={c.ofertasCiclo} />
-          </div>
-          <div className="ofertas">
-            {destacadas.map((o, i) => (
-              <Reveal key={o.id || i} delay={i * 100}>
-                <Tilt className="oferta">
-                  <span className="oferta-etq">{o.etiqueta}</span>
-                  <h3>{o.nombre}</h3>
-                  <p>{o.texto}</p>
-                  <div className="oferta-precio">
-                    <b>{precio(o.precio)}</b>
-                    {o.antes > 0 && <s>{precio(o.antes)}</s>}
-                  </div>
-                  <Boton to={`/agendar?servicio=${encodeURIComponent(o.nombre)}`} variante="secundario">
-                    Reservar
-                  </Boton>
-                </Tilt>
+      {OFERTAS_ACTIVO && (
+        <section className="seccion crema" aria-labelledby="t-ofer">
+          <Ola color="var(--crema)" arriba />
+          <div className="contenedor">
+            <div className="ofer-cab">
+              <Reveal>
+                <span className="sobretitulo">{t.oferSobretitulo}</span>
+                <h2 id="t-ofer" className="titulo-lg">
+                  {t.oferTitulo}
+                </h2>
               </Reveal>
-            ))}
+              <CuentaRegresiva fin={c.ofertasFin} ciclo={c.ofertasCiclo} />
+            </div>
+            <div className="ofertas">
+              {destacadas.map((o, i) => (
+                <Reveal key={o.id || i} delay={i * 100}>
+                  <Tilt className="oferta">
+                    <span className="oferta-etq">{o.etiqueta}</span>
+                    <h3>{o.nombre}</h3>
+                    <p>{o.texto}</p>
+                    <div className="oferta-precio">
+                      <b>{precio(o.precio)}</b>
+                      {o.antes > 0 && <s>{precio(o.antes)}</s>}
+                    </div>
+                    <Boton to={`/agendar?servicio=${encodeURIComponent(o.nombre)}`} variante="secundario">
+                      Reservar
+                    </Boton>
+                  </Tilt>
+                </Reveal>
+              ))}
+            </div>
+            <div className="centro">
+              <Boton to="/ofertas" icono="arrow">
+                {t.oferBoton}
+              </Boton>
+            </div>
           </div>
-          <div className="centro">
-            <Boton to="/ofertas" icono="arrow">
-              {t.oferBoton}
-            </Boton>
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <section className="seccion menta" aria-labelledby="t-explora">
         <Ola color="var(--menta)" arriba />
@@ -365,7 +368,13 @@ export function Component() {
             </h2>
           </Reveal>
           <div className="accesos">
-            {t.accesos.map((a, i) => (
+            {t.accesos
+              .map((a) =>
+                !OFERTAS_ACTIVO && a.to === '/ofertas'
+                  ? { to: '/planes', icono: 'shield', titulo: 'Planes', texto: 'Salud preventiva' }
+                  : a,
+              )
+              .map((a, i) => (
               <Reveal key={a.to} delay={(i % 3) * 80}>
                 <Tilt as={Link} to={a.to} className="acceso">
                   <span className="acceso-ico">

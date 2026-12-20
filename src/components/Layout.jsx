@@ -4,7 +4,7 @@ import { ContenidoProvider, useContenido } from '../contenido'
 import Icon from './Icon'
 import { CarritoProvider, PanelCarrito, useCarrito } from './Carrito'
 import RastroHuellas from './RastroHuellas'
-import { LIBRO_ACTIVO } from '../ajustes'
+import { LIBRO_ACTIVO, OFERTAS_ACTIVO } from '../ajustes'
 
 // Al abrir la página de cero (no con "atrás"/"adelante" ni recargar), siempre se empieza arriba:
 // React Router guardaba la posición de la visita anterior y la restauraba al volver a entrar.
@@ -18,7 +18,7 @@ if (typeof window !== 'undefined') {
 
 const enlaces = [
   ['/servicios', 'Servicios'],
-  ['/ofertas', 'Ofertas'],
+  ...(OFERTAS_ACTIVO ? [['/ofertas', 'Ofertas']] : []),
   ['/planes', 'Planes'],
   ['/tienda', 'Tienda'],
   ['/nosotros', 'Nosotros'],

@@ -4,7 +4,7 @@ import './styles.css'
 import Layout from './components/Layout'
 import ErrorRuta from './components/ErrorRuta'
 import contenido from './contenido.json'
-import { LIBRO_ACTIVO, PANEL_ACTIVO } from './ajustes'
+import { LIBRO_ACTIVO, OFERTAS_ACTIVO, PANEL_ACTIVO } from './ajustes'
 
 export const routes = [
   {
@@ -20,7 +20,7 @@ export const routes = [
         lazy: () => import('./pages/ServicioDetalle'),
         getStaticPaths: () => contenido.servicios.map((s) => `servicios/${s.slug}`),
       },
-      { path: 'ofertas', lazy: () => import('./pages/Ofertas') },
+      ...(OFERTAS_ACTIVO ? [{ path: 'ofertas', lazy: () => import('./pages/Ofertas') }] : []),
       { path: 'planes', lazy: () => import('./pages/Planes') },
       { path: 'tienda', lazy: () => import('./pages/Tienda') },
       { path: 'nosotros', lazy: () => import('./pages/Nosotros') },
