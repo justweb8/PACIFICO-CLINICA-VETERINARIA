@@ -73,6 +73,7 @@ export async function sendOrderEmail(env, requestUrl, runtime, order) {
         ? `<p style="margin:0 0 16px;padding:12px;background:#f8fafc;border-radius:10px;border:1px dashed #94a3b8">Presenta tu código <strong>${order.order_code}</strong> o abre el enlace abajo para mostrar tu <strong>código QR</strong> en recepción.</p>`
         : ''
     }
+    ${order.notes ? `<p style="margin:0 0 12px"><strong>Detalle indicado:</strong> ${order.notes}</p>` : ''}
     <table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:14px">${itemsHtml}</table>
     <p style="margin:20px 0">
       <a href="${trackUrl}" style="display:inline-block;background:#0d9488;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:999px">
@@ -82,7 +83,7 @@ export async function sendOrderEmail(env, requestUrl, runtime, order) {
   </div>`
 
   const fromName = runtime.email_from_name || runtime.clinic_name || 'Tienda Veterinaria'
-  const fromAddr = env.RESEND_FROM || 'pedidos@resend.dev'
+  const fromAddr = env.RESEND_FROM || 'onboarding@resend.dev'
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
