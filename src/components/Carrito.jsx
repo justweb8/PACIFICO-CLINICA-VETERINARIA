@@ -89,6 +89,25 @@ export function CarritoProvider({ children }) {
 
 export const useCarrito = () => useContext(Ctx)
 
+function CarritoThumb({ prod }) {
+  const [fallo, setFallo] = useState(false)
+  return (
+    <span className="carrito-ico">
+      {prod.foto && !fallo ? (
+        <img
+          src={prod.foto}
+          alt={prod.nombre}
+          className="carrito-foto"
+          loading="lazy"
+          onError={() => setFallo(true)}
+        />
+      ) : (
+        <Icon name={prod.icono} />
+      )}
+    </span>
+  )
+}
+
 export function PanelCarrito() {
   const { items, cambiar, abierto, setAbierto, avisoStock, maxPermitido } = useCarrito()
   const { productos, precio, waLink, paginas, clinica } = useContenido()
@@ -131,9 +150,7 @@ export function PanelCarrito() {
                 const alTope = items[p.id] >= max
                 return (
                   <li key={p.id}>
-                    <span className="carrito-ico">
-                      <Icon name={p.icono} />
-                    </span>
+                    <CarritoThumb prod={p} />
                     <span className="carrito-nom">
                       {p.nombre}
                       <small>
