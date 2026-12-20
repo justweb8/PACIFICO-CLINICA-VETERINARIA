@@ -2236,7 +2236,8 @@ textarea {
   grid-column: 1 / -1;
 }
 .campo input,
-.campo select {
+.campo select,
+.campo textarea {
   width: 100%;
   padding: 11px 14px;
   border-radius: 14px;
@@ -2244,6 +2245,10 @@ textarea {
   font: inherit;
   font-weight: 500;
   background: #fff;
+}
+.campo textarea {
+  resize: vertical;
+  min-height: 68px;
 }
 .campo small {
   font-weight: 400;

@@ -29,6 +29,11 @@ function loadCss(href) {
   document.head.appendChild(l)
 }
 
+const soloLetras = (v) => v.replace(/[^A-Za-zÁÉÍÓÚáéíóúÑñÜü\s]/g, '')
+const soloCorreo = (v) => v.replace(/[^A-Za-z0-9@._+-]/g, '')
+const soloNumeros = (v, max = 12) => v.replace(/\D/g, '').slice(0, max)
+const soloAlfanum = (v) => v.replace(/[^A-Za-zÁÉÍÓÚáéíóúÑñÜü0-9\s.,#\-/°()?!:;]/g, '')
+
 export function Component() {
   const nav = useNavigate()
   const { items, vaciar } = useCarrito()
@@ -248,11 +253,18 @@ export function Component() {
   async function reservarYPagar(e) {
     e.preventDefault()
     if (lista.length === 0) return setErr('Tu carrito está vacío.')
+    const nombreLimpio = soloLetras(form.customer_name).trim()
+    if (nombreLimpio.length < 2) return setErr('Ingresa tu nombre completo (solo letras).')
+    const telLimpio = soloNumeros(form.customer_phone, 12)
+    if (telLimpio.length < 6) return setErr('Ingresa un celular o WhatsApp válido (solo números).')
+    const docClean = soloNumeros(form.customer_doc_number, 8)
+    if (docClean.length > 0 && docClean.length !== 8) {
+      return setErr('El DNI debe tener exactamente 8 dígitos.')
+    }
     setBusy(true)
     setErr('')
     try {
-      const docClean = form.customer_doc_number.replace(/\D/g, '')
-      const docType = docClean.length === 11 ? '6' : docClean.length === 8 ? '1' : null
+      const docType = docClean.length === 8 ? '1' : null
       const r = await fetch('/api/tienda/reservar', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
@@ -262,12 +274,12 @@ export function Component() {
           delivery_zone_id: zonaActiva?.id || null,
           delivery_address: form.delivery_type === 'delivery' ? form.delivery_address : null,
           delivery_reference: form.delivery_type === 'delivery' ? form.delivery_reference : null,
-          customer_name: form.customer_name,
-          customer_email: form.customer_email,
-          customer_phone: form.customer_phone,
+          customer_name: nombreLimpio,
+          customer_email: form.customer_email.trim(),
+          customer_phone: telLimpio,
           customer_doc_type: docType,
           customer_doc_number: docClean || null,
-          notes: form.notes,
+          notes: form.notes.trim(),
           items: lista.map((p) => ({ item_id: p.id, quantity: items[p.id] })),
         }),
       })
@@ -299,7 +311,9 @@ export function Component() {
   const pedidoWa =
     `Hola ${clinica.nombre}, quiero confirmar mi compra:\n` +
     lista.map((p) => `• ${items[p.id]} x ${p.nombre} (${precio(p.precio * items[p.id])})`).join('\n') +
-    `\nEntrega: ${form.delivery_type === 'delivery' ? `Delivery Jaén (${form.delivery_address})` : 'Recojo en clínica'}\nTotal: ${precio(total)}`
+    `\nEntrega: ${form.delivery_type === 'delivery' ? `Delivery Jaén (${form.delivery_address})` : 'Recojo en clínica'}` +
+    (form.notes.trim() ? `\nDetalle: ${form.notes.trim()}` : '') +
+    `\nTotal: ${precio(total)}`
 
   return (
     <>
@@ -334,7 +348,7 @@ export function Component() {
                       required
                       minLength={2}
                       value={form.customer_name}
-                      onChange={(e) => setForm({ ...form, customer_name: e.target.value })}
+                      onChange={(e) => setForm({ ...form, customer_name: soloLetras(e.target.value) })}
                       placeholder="Ej. María Pérez Torres"
                       disabled={Boolean(reserva)}
                     />
@@ -345,7 +359,7 @@ export function Component() {
                       type="email"
                       required
                       value={form.customer_email}
-                      onChange={(e) => setForm({ ...form, customer_email: e.target.value })}
+                      onChange={(e) => setForm({ ...form, customer_email: soloCorreo(e.target.value) })}
                       placeholder="correo@ejemplo.com"
                       disabled={Boolean(reserva)}
                     />
@@ -354,20 +368,24 @@ export function Component() {
                   <label className="campo">
                     <span>Celular / WhatsApp *</span>
                     <input
+                      inputMode="numeric"
                       required
                       minLength={6}
+                      maxLength={12}
                       value={form.customer_phone}
-                      onChange={(e) => setForm({ ...form, customer_phone: e.target.value })}
-                      placeholder="942 000 000"
+                      onChange={(e) => setForm({ ...form, customer_phone: soloNumeros(e.target.value, 12) })}
+                      placeholder="942000000"
                       disabled={Boolean(reserva)}
                     />
                   </label>
                   <label className="campo">
-                    <span>DNI o RUC (opcional)</span>
+                    <span>DNI (opcional)</span>
                     <input
+                      inputMode="numeric"
+                      maxLength={8}
                       value={form.customer_doc_number}
-                      onChange={(e) => setForm({ ...form, customer_doc_number: e.target.value })}
-                      placeholder="8 dígitos DNI u 11 RUC"
+                      onChange={(e) => setForm({ ...form, customer_doc_number: soloNumeros(e.target.value, 8) })}
+                      placeholder="8 dígitos de tu DNI"
                       disabled={Boolean(reserva)}
                     />
                   </label>
@@ -441,7 +459,7 @@ export function Component() {
                         required
                         minLength={5}
                         value={form.delivery_address}
-                        onChange={(e) => setForm({ ...form, delivery_address: e.target.value })}
+                        onChange={(e) => setForm({ ...form, delivery_address: soloAlfanum(e.target.value) })}
                         placeholder="Ej. Calle Bolívar 420, Jaén"
                         disabled={Boolean(reserva)}
                       />
@@ -450,13 +468,27 @@ export function Component() {
                       <span>Referencia para el repartidor (opcional)</span>
                       <input
                         value={form.delivery_reference}
-                        onChange={(e) => setForm({ ...form, delivery_reference: e.target.value })}
+                        onChange={(e) => setForm({ ...form, delivery_reference: soloAlfanum(e.target.value) })}
                         placeholder="Ej. Casa verde frente al parque"
                         disabled={Boolean(reserva)}
                       />
                     </label>
                   </div>
                 )}
+
+                <div className="campo-grid">
+                  <label className="campo campo-full">
+                    <span>Detalle o indicaciones del cliente (opcional)</span>
+                    <textarea
+                      rows={2}
+                      maxLength={300}
+                      value={form.notes}
+                      onChange={(e) => setForm({ ...form, notes: soloAlfanum(e.target.value) })}
+                      placeholder="Ej. Llámeme antes de ir a entregar el pedido o escríbame al WhatsApp"
+                      disabled={Boolean(reserva)}
+                    />
+                  </label>
+                </div>
 
                 {!reserva ? (
                   <div className="checkout-acciones">

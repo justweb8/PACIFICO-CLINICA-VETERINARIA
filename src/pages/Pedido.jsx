@@ -175,6 +175,9 @@ export function Component() {
               <aside className="resumen-box">
                 <h2>Detalle de compra</h2>
                 <p className="nota"><strong>Comprador:</strong> {order.customer_name}</p>
+                {order.notes && (
+                  <p className="nota"><strong>Detalle indicado:</strong> {order.notes}</p>
+                )}
                 <ul>
                   {order.items.map((it) => (
                     <li key={it.id}>
