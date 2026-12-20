@@ -290,8 +290,9 @@ textarea {
   transition: color 0.3s;
 }
 .logo img {
-  width: 44px;
-  height: 44px;
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
   background: #fff;
   border-radius: 50%;
   padding: 3px;
