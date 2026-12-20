@@ -4,8 +4,8 @@ import { rpc, sendOrderEmail, trackUrlFor } from './_koravet.js'
 // POST /api/tienda/pagar-culqi: ejecuta el cargo real en Culqi v2 (Pruebas o Producción) y confirma en KoraVet.
 export async function onRequestPost({ request, env }) {
   try {
-    const { orderId, orderCode, trackToken, tokenId, email } = await request.json()
-    if (!orderId || !orderCode || !trackToken || !tokenId) {
+    const { orderId, orderCode, trackToken, tokenId, culqiOrderId, email } = await request.json()
+    if (!orderId || !orderCode || !trackToken || (!tokenId && !culqiOrderId)) {
       return error('Faltan datos del pago Culqi.', 400)
     }
 
@@ -17,6 +17,24 @@ export async function onRequestPost({ request, env }) {
 
     const runtime = await rpc(env, 'web_gateway_runtime')
     if (!runtime?.culqi_secret_key) return error('Falta la llave secreta de Culqi en KoraVet.', 400)
+
+    if (culqiOrderId && !tokenId) {
+      const ordRes = await fetch(`https://api.culqi.com/v2/orders/${encodeURIComponent(culqiOrderId)}`, {
+        headers: { authorization: `Bearer ${runtime.culqi_secret_key}` },
+      })
+      const culqiOrd = await ordRes.json().catch(() => null)
+      if (!ordRes.ok || culqiOrd?.state !== 'paid') {
+        return error('La orden Culqi aún no figura como pagada.', 402)
+      }
+      const confirmed = await rpc(env, 'web_confirm_order_payment', {
+        p_order_id: orderId,
+        p_gateway: 'culqi',
+        p_reference: String(culqiOrd.id),
+        p_method_label: 'Culqi (Yape / Billetera)',
+      })
+      const emailResult = await sendOrderEmail(env, request.url, runtime, confirmed).catch(() => ({ sent: false }))
+      return json({ ok: true, order: confirmed, trackUrl: trackUrlFor(request.url, confirmed), email: emailResult })
+    }
 
     const culqiRes = await fetch('https://api.culqi.com/v2/charges', {
       method: 'POST',

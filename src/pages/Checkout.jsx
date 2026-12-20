@@ -103,10 +103,13 @@ export function Component() {
       title: clinica.nombre,
       currency: 'PEN',
       amount: Math.round(Number(resData.order.total) * 100),
+      ...(resData.culqiOrderId ? { order: resData.culqiOrderId } : {}),
     })
     C.options({
       installments: false,
-      paymentMethods: { tarjeta: true, yape: true, billetera: true, pagoEfectivo: false },
+      paymentMethods: resData.culqiOrderId
+        ? { tarjeta: true, yape: true, billetera: true, pagoEfectivo: false }
+        : { tarjeta: true, yape: false, billetera: false, pagoEfectivo: false },
     })
 
     window.culqi = async () => {
@@ -134,6 +137,31 @@ export function Component() {
           setReserva(null)
         } finally {
           setBusy(false)
+        }
+      } else if (C.order) {
+        if (C.order.state === 'paid') {
+          setBusy(true)
+          setErr('')
+          try {
+            const r = await fetch('/api/tienda/pagar-culqi', {
+              method: 'POST',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({
+                orderId: resData.order.id,
+                orderCode: resData.order.order_code,
+                trackToken: resData.order.track_token,
+                culqiOrderId: C.order.id,
+              }),
+            })
+            const d = await r.json()
+            if (!r.ok || !d.ok) throw new Error(d?.error || 'No se pudo confirmar la orden Culqi.')
+            C.close?.()
+            irAPedido(d.order)
+          } catch (e) {
+            setErr(e.message)
+          } finally {
+            setBusy(false)
+          }
         }
       } else if (C.error) {
         setErr(C.error.user_message || C.error.merchant_message || 'Error en Culqi.')

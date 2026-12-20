@@ -60,6 +60,21 @@ export async function onRequestPost({ request, env }) {
         })
         await sendOrderEmail(env, request.url, runtime, confirmed).catch(() => {})
       }
+    } else if (chargeId && String(chargeId).startsWith('ord_') && runtime.culqi_secret_key) {
+      const verifyRes = await fetch(`https://api.culqi.com/v2/orders/${encodeURIComponent(chargeId)}`, {
+        headers: { authorization: `Bearer ${runtime.culqi_secret_key}` },
+      })
+      const culqiOrd = await verifyRes.json().catch(() => null)
+      const orderId = culqiOrd?.metadata?.order_id
+      if (verifyRes.ok && culqiOrd?.state === 'paid' && orderId) {
+        const confirmed = await rpc(env, 'web_confirm_order_payment', {
+          p_order_id: orderId,
+          p_gateway: 'culqi',
+          p_reference: String(culqiOrd.id),
+          p_method_label: 'Culqi Yape / Billetera',
+        })
+        await sendOrderEmail(env, request.url, runtime, confirmed).catch(() => {})
+      }
     }
 
     return json({ ok: true })

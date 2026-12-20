@@ -46,11 +46,44 @@ export async function onRequestPost({ request, env }) {
     }
 
     if (provider === 'culqi' && runtime?.culqi_public_key && runtime?.culqi_secret_key) {
+      let culqiOrderId = null
+      try {
+        const nameParts = String(order.customer_name || 'Cliente Web').trim().split(/\s+/)
+        const firstName = nameParts[0] || 'Cliente'
+        const lastName = nameParts.slice(1).join(' ') || 'Web'
+        const ordRes = await fetch('https://api.culqi.com/v2/orders', {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json',
+            authorization: `Bearer ${runtime.culqi_secret_key}`,
+          },
+          body: JSON.stringify({
+            amount: Math.round(Number(order.total) * 100),
+            currency_code: order.currency || 'PEN',
+            description: `Pedido ${order.order_code}`.slice(0, 80),
+            order_number: `${order.order_code}-${Date.now().toString(36).slice(-4)}`,
+            client_details: {
+              first_name: firstName,
+              last_name: lastName,
+              email: order.customer_email,
+              phone_number: String(order.customer_phone || '999999999').replace(/\D/g, '').slice(-9) || '999999999',
+            },
+            expiration_date: Math.floor(Date.now() / 1000) + 600,
+            confirm: false,
+            metadata: { order_id: order.id, order_code: order.order_code },
+          }),
+        })
+        const ordJson = await ordRes.json().catch(() => null)
+        if (ordRes.ok && ordJson?.id) culqiOrderId = ordJson.id
+      } catch {
+        culqiOrderId = null
+      }
       return json({
         order,
         gateway: 'culqi',
         mode,
         publicKey: runtime.culqi_public_key,
+        culqiOrderId,
         gatewayReady: true,
       })
     }
