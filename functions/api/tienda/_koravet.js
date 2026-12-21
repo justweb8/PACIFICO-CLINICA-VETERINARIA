@@ -66,7 +66,8 @@ export async function sendOrderEmail(env, requestUrl, runtime, order) {
   if (!env.RESEND_API_KEY) return { sent: false, reason: 'no_resend_key' }
 
   const trackUrl = trackUrlFor(requestUrl, order)
-  const isDelivery = order.delivery_type === 'delivery'
+  const isPack = order.order_kind === 'pack'
+  const isDelivery = !isPack && order.delivery_type === 'delivery'
   const itemsHtml = (order.items || [])
     .map(
       (it) =>
@@ -76,27 +77,36 @@ export async function sendOrderEmail(env, requestUrl, runtime, order) {
 
   const html = `
   <div style="font-family:system-ui,Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#1e293b">
-    <h2 style="margin:0 0 8px;color:#0d7377">¡Pedido confirmado! · ${order.order_code}</h2>
+    <h2 style="margin:0 0 8px;color:#0d7377">¡${isPack ? 'Pack confirmado' : 'Pedido confirmado'}! · ${order.order_code}</h2>
     <p style="margin:0 0 16px;color:#475569">Hola <strong>${order.customer_name}</strong>, recibimos tu pago en <strong>${runtime.clinic_name || 'Clínica Veterinaria'}</strong>.</p>
     <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:12px 16px;margin-bottom:16px">
       <strong style="color:#065f46">PAGADO ONLINE · S/ ${Number(order.total).toFixed(2)}</strong>
       <div style="font-size:13px;color:#047857;margin-top:4px">${order.payment_method_label || 'Pago online'}</div>
     </div>
-    <p style="margin:0 0 8px"><strong>Entrega:</strong> ${
-      isDelivery
-        ? `Delivery en ${order.delivery_city || 'Jaén'} (${order.delivery_zone || ''}) — ${order.delivery_address || ''}`
-        : `Recoger en clínica${order.pickup_address ? ` (${order.pickup_address})` : ''}`
-    }</p>
     ${
-      !isDelivery
-        ? `<p style="margin:0 0 16px;padding:12px;background:#f8fafc;border-radius:10px;border:1px dashed #94a3b8">Presenta tu código <strong>${order.order_code}</strong> o abre el enlace abajo para mostrar tu <strong>código QR</strong> en recepción.</p>`
-        : ''
+      isPack
+        ? `<p style="margin:0 0 8px"><strong>Mascota indicada:</strong> ${order.pet_name || 'Por asignar'}${order.pet_species_name ? ` (${order.pet_species_name})` : ''}</p>
+           <p style="margin:0 0 16px;padding:12px;background:#f8fafc;border-radius:10px;border:1px dashed #94a3b8">${
+             order.linked_pet_name
+               ? `¡Tu pack ya quedó activo en la ficha de <strong>${order.linked_pet_name}</strong>!`
+               : `Presenta tu DNI o el código <strong>${order.order_code}</strong> / QR en recepción para vincular el pack a tu mascota.`
+           }</p>`
+        : `<p style="margin:0 0 8px"><strong>Entrega:</strong> ${
+            isDelivery
+              ? `Delivery en ${order.delivery_city || 'Jaén'} (${order.delivery_zone || ''}) — ${order.delivery_address || ''}`
+              : `Recoger en clínica${order.pickup_address ? ` (${order.pickup_address})` : ''}`
+          }</p>
+          ${
+            !isDelivery
+              ? `<p style="margin:0 0 16px;padding:12px;background:#f8fafc;border-radius:10px;border:1px dashed #94a3b8">Presenta tu código <strong>${order.order_code}</strong> o abre el enlace abajo para mostrar tu <strong>código QR</strong> en recepción.</p>`
+              : ''
+          }`
     }
     ${order.notes ? `<p style="margin:0 0 12px"><strong>Detalle indicado:</strong> ${order.notes}</p>` : ''}
     <table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:14px">${itemsHtml}</table>
     <p style="margin:20px 0">
       <a href="${trackUrl}" style="display:inline-block;background:#0d9488;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:999px">
-        ${isDelivery ? 'Rastrear mi pedido en vivo' : 'Ver mi código QR de recojo'}
+        ${isPack ? 'Ver estado y QR de mi pack' : isDelivery ? 'Rastrear mi pedido en vivo' : 'Ver mi código QR de recojo'}
       </a>
     </p>
   </div>`
@@ -113,9 +123,75 @@ export async function sendOrderEmail(env, requestUrl, runtime, order) {
       from: `${fromName} <${fromAddr}>`,
       to: [order.customer_email],
       reply_to: runtime.email_reply_to || undefined,
-      subject: `Confirmación de pedido ${order.order_code} · ${runtime.clinic_name || 'Clínica Veterinaria'}`,
+      subject: `${isPack ? 'Confirmación de pack' : 'Confirmación de pedido'} ${order.order_code} · ${runtime.clinic_name || 'Clínica Veterinaria'}`,
       html,
     }),
   })
   return { sent: r.ok, status: r.status }
+}
+
+/** Inicializa la sesión de Culqi o Izipay para un pedido o pack reservado. */
+export async function initGatewaySession(env, order, sedeSlug) {
+  const runtime = await rpc(env, 'web_gateway_runtime', {}, true, sedeSlug)
+  const provider = runtime?.gateway_provider || 'none'
+  const mode = runtime?.gateway_mode || 'test'
+
+  if (provider === 'izipay' && runtime?.izipay_merchant_code && runtime?.izipay_public_key && runtime?.izipay_secret_key) {
+    const auth = btoa(`${runtime.izipay_merchant_code}:${runtime.izipay_secret_key}`)
+    const izRes = await fetch('https://api.micuentaweb.pe/api-payment/V4/Charge/CreatePayment', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Basic ${auth}` },
+      body: JSON.stringify({
+        amount: Math.round(Number(order.total) * 100),
+        currency: order.currency || 'PEN',
+        orderId: order.order_code,
+        customer: {
+          email: order.customer_email,
+          reference: order.id,
+          billingDetails: { firstName: order.customer_name, phoneNumber: order.customer_phone },
+        },
+      }),
+    })
+    const izJson = await izRes.json().catch(() => null)
+    if (!izRes.ok || izJson?.status !== 'SUCCESS' || !izJson?.answer?.formToken) {
+      await rpc(env, 'web_cancel_pending_order', { p_order_id: order.id }, true, sedeSlug).catch(() => {})
+      throw new Error(izJson?.answer?.errorMessage || 'Izipay no pudo iniciar el formulario de pago.')
+    }
+    return { order, gateway: 'izipay', mode, publicKey: runtime.izipay_public_key, formToken: izJson.answer.formToken, gatewayReady: true }
+  }
+
+  if (provider === 'culqi' && runtime?.culqi_public_key && runtime?.culqi_secret_key) {
+    let culqiOrderId = null
+    try {
+      const nameParts = String(order.customer_name || 'Cliente Web').trim().split(/\s+/)
+      const firstName = nameParts[0] || 'Cliente'
+      const lastName = nameParts.slice(1).join(' ') || 'Web'
+      const ordRes = await fetch('https://api.culqi.com/v2/orders', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${runtime.culqi_secret_key}` },
+        body: JSON.stringify({
+          amount: Math.round(Number(order.total) * 100),
+          currency_code: order.currency || 'PEN',
+          description: `${order.order_kind === 'pack' ? 'Pack' : 'Pedido'} ${order.order_code}`.slice(0, 80),
+          order_number: `${order.order_code}-${Date.now().toString(36).slice(-4)}`,
+          client_details: {
+            first_name: firstName,
+            last_name: lastName,
+            email: order.customer_email,
+            phone_number: String(order.customer_phone || '999999999').replace(/\D/g, '').slice(-9) || '999999999',
+          },
+          expiration_date: Math.floor(Date.now() / 1000) + 600,
+          confirm: true,
+          metadata: { order_id: order.id, order_code: order.order_code },
+        }),
+      })
+      const ordJson = await ordRes.json().catch(() => null)
+      if (ordRes.ok && ordJson?.id) culqiOrderId = ordJson.id
+    } catch {
+      culqiOrderId = null
+    }
+    return { order, gateway: 'culqi', mode, publicKey: runtime.culqi_public_key, culqiOrderId, gatewayReady: true }
+  }
+
+  return { order, gateway: provider, mode, gatewayReady: false }
 }

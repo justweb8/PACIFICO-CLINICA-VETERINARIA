@@ -50,6 +50,39 @@ export function ContenidoProvider({ children }) {
   const [sedes, setSedes] = useState([])
   const [sedeSlug, setSedeSlug] = useState('')
   const [cargandoCatalogo, setCargandoCatalogo] = useState(Boolean(TIENDA_DEL_SISTEMA))
+  const [packs, setPacks] = useState([])
+  const [packsActivos, setPacksActivos] = useState(false)
+  const [cargandoPacks, setCargandoPacks] = useState(Boolean(TIENDA_DEL_SISTEMA))
+
+  const cargarPorSede = useMemo(
+    () => (slug, sigueVivo = () => true) => {
+      const qs = slug ? `?sede=${encodeURIComponent(slug)}` : ''
+      setCargandoCatalogo(true)
+      setCargandoPacks(true)
+      fetch(`/api/catalogo${qs}`, { headers: { accept: 'application/json' } })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (sigueVivo() && Array.isArray(d?.items)) setDatos((prev) => ({ ...prev, productos: normalizarProductos(d.items) }))
+        })
+        .catch(() => {})
+        .finally(() => {
+          if (sigueVivo()) setCargandoCatalogo(false)
+        })
+
+      fetch(`/api/packs${qs}`, { headers: { accept: 'application/json' } })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (!sigueVivo() || !d) return
+          setPacksActivos(Boolean(d.enabled))
+          setPacks(Boolean(d.enabled) && Array.isArray(d.items) ? d.items : [])
+        })
+        .catch(() => {})
+        .finally(() => {
+          if (sigueVivo()) setCargandoPacks(false)
+        })
+    },
+    [],
+  )
 
   useEffect(() => {
     let vivo = true
@@ -81,23 +114,19 @@ export function ContenidoProvider({ children }) {
           } catch {
             /* almacenamiento no disponible */
           }
-          const qs = valida ? `?sede=${encodeURIComponent(valida)}` : ''
-          return fetch(`/api/catalogo${qs}`, { headers: { accept: 'application/json' } })
+          cargarPorSede(valida, () => vivo)
         })
-        .then((r) => (r && r.ok ? r.json() : null))
-        .then((d) => {
-          if (!vivo || !Array.isArray(d?.items)) return
-          setDatos((prev) => ({ ...prev, productos: normalizarProductos(d.items) }))
-        })
-        .catch(() => {})
-        .finally(() => {
-          if (vivo) setCargandoCatalogo(false)
+        .catch(() => {
+          if (vivo) {
+            setCargandoCatalogo(false)
+            setCargandoPacks(false)
+          }
         })
     }
     return () => {
       vivo = false
     }
-  }, [])
+  }, [cargarPorSede])
 
   const cambiarSede = useMemo(
     () => (nuevoSlug) => {
@@ -108,16 +137,9 @@ export function ContenidoProvider({ children }) {
       } catch {
         /* almacenamiento no disponible */
       }
-      setCargandoCatalogo(true)
-      fetch(`/api/catalogo?sede=${encodeURIComponent(nuevoSlug)}`, { headers: { accept: 'application/json' } })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((d) => {
-          if (Array.isArray(d?.items)) setDatos((prev) => ({ ...prev, productos: normalizarProductos(d.items) }))
-        })
-        .catch(() => {})
-        .finally(() => setCargandoCatalogo(false))
+      cargarPorSede(nuevoSlug, () => true)
     },
-    [sedeSlug],
+    [sedeSlug, cargarPorSede],
   )
 
   const sedeActiva = useMemo(() => sedes.find((s) => s.slug === sedeSlug) || sedes[0] || null, [sedes, sedeSlug])
@@ -132,8 +154,11 @@ export function ContenidoProvider({ children }) {
       multiSede,
       cambiarSede,
       cargandoCatalogo,
+      packs,
+      packsActivos,
+      cargandoPacks,
     }),
-    [datos, sedes, sedeSlug, sedeActiva, multiSede, cambiarSede, cargandoCatalogo],
+    [datos, sedes, sedeSlug, sedeActiva, multiSede, cambiarSede, cargandoCatalogo, packs, packsActivos, cargandoPacks],
   )
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>
 }

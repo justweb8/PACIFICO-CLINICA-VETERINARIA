@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { TIENDA_DEL_SISTEMA } from '../ajustes'
 import { useCarrito } from '../components/Carrito'
 import Icon from '../components/Icon'
@@ -36,11 +36,18 @@ const soloAlfanum = (v) => v.replace(/[^A-Za-zÁÉÍÓÚáéíóúÑñÜü0-9\s.
 
 export function Component() {
   const nav = useNavigate()
+  const [params] = useSearchParams()
+  const packId = params.get('pack') || ''
+  const esPack = Boolean(packId)
   const { items, faltantes, quitarFaltante, vaciar } = useCarrito()
-  const { precio, productos, clinica, waLink, sedes, sedeSlug, sedeActiva, multiSede, cambiarSede } = useContenido()
+  const { precio, productos, packs, packsActivos, cargandoPacks, clinica, waLink, sedes, sedeSlug, sedeActiva, multiSede, cambiarSede } = useContenido()
 
-  const lista = useMemo(() => productos.filter((p) => items[p.id]), [productos, items])
-  const subtotal = useMemo(() => lista.reduce((s, p) => s + Number(p.precio) * items[p.id], 0), [lista, items])
+  const packActivo = useMemo(() => (packId ? packs.find((p) => p.id === packId) || null : null), [packId, packs])
+  const lista = useMemo(() => (esPack ? [] : productos.filter((p) => items[p.id])), [esPack, productos, items])
+  const subtotal = useMemo(
+    () => (esPack ? Number(packActivo?.price || 0) : lista.reduce((s, p) => s + Number(p.precio) * items[p.id], 0)),
+    [esPack, packActivo, lista, items],
+  )
 
   const [cfg, setCfg] = useState(null)
   const [loadingCfg, setLoadingCfg] = useState(true)
@@ -59,6 +66,8 @@ export function Component() {
     customer_email: '',
     customer_phone: '',
     customer_doc_number: '',
+    pet_name: '',
+    pet_species_id: '1',
     delivery_type: 'pickup',
     delivery_zone_id: '',
     delivery_address: '',
@@ -96,7 +105,7 @@ export function Component() {
   const freeMin = cfg?.free_delivery_min != null ? Number(cfg.free_delivery_min) : null
   const deliveryBaseFee = zonaActiva?.fee != null ? Number(zonaActiva.fee) : 5
   const deliveryFee =
-    form.delivery_type !== 'delivery'
+    esPack || form.delivery_type !== 'delivery'
       ? 0
       : freeMin != null && subtotal >= freeMin
         ? 0
@@ -112,7 +121,7 @@ export function Component() {
     } catch {
       /* almacenamiento no disponible */
     }
-    vaciar()
+    if (!esPack) vaciar()
     nav(`/pedido?codigo=${encodeURIComponent(ord.order_code)}&t=${encodeURIComponent(ord.track_token)}`)
   }
 
@@ -301,42 +310,67 @@ export function Component() {
 
   async function reservarYPagar(e) {
     e.preventDefault()
-    if (faltantes.length > 0) {
+    if (!esPack && faltantes.length > 0) {
       return setErr(`En ${sedeActiva?.name || 'esta sede'} no hay stock de ${faltantes.map((f) => f.nombre).join(', ')}. Quítalos o cambia de sede.`)
     }
-    if (lista.length === 0) return setErr('Tu carrito está vacío.')
+    if (!esPack && lista.length === 0) return setErr('Tu carrito está vacío.')
+    if (esPack && (!packActivo || !packsActivos)) return setErr('Este pack ya no está disponible en esta sede.')
+
     const nombreLimpio = soloLetras(form.customer_name).trim()
     if (nombreLimpio.length < 2) return setErr('Ingresa tu nombre completo (solo letras).')
     const telLimpio = soloNumeros(form.customer_phone, 12)
     if (telLimpio.length < 6) return setErr('Ingresa un celular o WhatsApp válido (solo números).')
     const docClean = soloNumeros(form.customer_doc_number, 8)
-    if (docClean.length > 0 && docClean.length !== 8) {
+    if (esPack && docClean.length !== 8) {
+      return setErr('Ingresa tu DNI de 8 dígitos para vincular el pack con tu mascota.')
+    }
+    if (!esPack && docClean.length > 0 && docClean.length !== 8) {
       return setErr('El DNI debe tener exactamente 8 dígitos.')
     }
+    const petNameClean = soloAlfanum(form.pet_name).trim().slice(0, 50)
+    if (esPack && petNameClean.length < 1) {
+      return setErr('Ingresa el nombre de tu mascota para este pack.')
+    }
+
     setBusy(true)
     setErr('')
     try {
       const docType = docClean.length === 8 ? '1' : null
-      const r = await fetch('/api/tienda/reservar', {
+      const endpoint = esPack ? '/api/tienda/reservar-pack' : '/api/tienda/reservar'
+      const bodyPayload = esPack
+        ? {
+            sedeSlug: sedeSlug || undefined,
+            plan_id: packActivo.id,
+            customer_name: nombreLimpio,
+            customer_email: form.customer_email.trim(),
+            customer_phone: telLimpio,
+            customer_doc_number: docClean,
+            pet_name: petNameClean,
+            pet_species_id: Number(form.pet_species_id || 1),
+            notes: form.notes.trim(),
+          }
+        : {
+            sedeSlug: sedeSlug || undefined,
+            delivery_type: form.delivery_type,
+            delivery_zone_id: zonaActiva?.id || null,
+            delivery_address: form.delivery_type === 'delivery' ? form.delivery_address : null,
+            delivery_reference: form.delivery_type === 'delivery' ? form.delivery_reference : null,
+            customer_name: nombreLimpio,
+            customer_email: form.customer_email.trim(),
+            customer_phone: telLimpio,
+            customer_doc_type: docType,
+            customer_doc_number: docClean || null,
+            notes: form.notes.trim(),
+            items: lista.map((p) => ({ item_id: p.id, quantity: items[p.id] })),
+          }
+
+      const r = await fetch(endpoint, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          sedeSlug: sedeSlug || undefined,
-          delivery_type: form.delivery_type,
-          delivery_zone_id: zonaActiva?.id || null,
-          delivery_address: form.delivery_type === 'delivery' ? form.delivery_address : null,
-          delivery_reference: form.delivery_type === 'delivery' ? form.delivery_reference : null,
-          customer_name: nombreLimpio,
-          customer_email: form.customer_email.trim(),
-          customer_phone: telLimpio,
-          customer_doc_type: docType,
-          customer_doc_number: docClean || null,
-          notes: form.notes.trim(),
-          items: lista.map((p) => ({ item_id: p.id, quantity: items[p.id] })),
-        }),
+        body: JSON.stringify(bodyPayload),
       })
       const d = await r.json()
-      if (!r.ok) throw new Error(d?.error || 'No pudimos reservar tu stock.')
+      if (!r.ok) throw new Error(d?.error || 'No pudimos reservar tu pedido.')
       setReserva(d)
       if (d.gatewayReady && d.gateway === 'izipay') {
         await iniciarIzipay(d)
@@ -360,22 +394,44 @@ export function Component() {
     setBusy(false)
   }
 
-  const pedidoWa =
-    `Hola ${clinica.nombre}, quiero confirmar mi compra:\n` +
-    lista.map((p) => `• ${items[p.id]} x ${p.nombre} (${precio(p.precio * items[p.id])})`).join('\n') +
-    `\nEntrega: ${form.delivery_type === 'delivery' ? `Delivery Jaén (${form.delivery_address})` : 'Recojo en clínica'}` +
-    (form.notes.trim() ? `\nDetalle: ${form.notes.trim()}` : '') +
-    `\nTotal: ${precio(total)}`
+  const pedidoWa = esPack && packActivo
+    ? `Hola ${clinica.nombre}, quiero adquirir el pack:\n• ${packActivo.name} (${precio(total)})\n• Mascota: ${form.pet_name || 'Por indicar'}\n• DNI: ${form.customer_doc_number || 'Por indicar'}`
+    : `Hola ${clinica.nombre}, quiero confirmar mi compra:\n` +
+      lista.map((p) => `• ${items[p.id]} x ${p.nombre} (${precio(p.precio * items[p.id])})`).join('\n') +
+      `\nEntrega: ${form.delivery_type === 'delivery' ? `Delivery Jaén (${form.delivery_address})` : 'Recojo en clínica'}` +
+      (form.notes.trim() ? `\nDetalle: ${form.notes.trim()}` : '') +
+      `\nTotal: ${precio(total)}`
 
   return (
     <>
-      <Seo titulo={`Finalizar compra · ${clinica.nombre}`} descripcion="Completa tus datos y elige recojo en sede o delivery en Jaén." ruta="/checkout" />
-      <CabeceraPagina etiqueta="Checkout seguro" titulo="Finalizar compra" texto="Ingresa tus datos para recibir tu código QR de recojo o rastrear tu delivery en Jaén." />
+      <Seo
+        titulo={esPack ? `Comprar pack · ${clinica.nombre}` : `Finalizar compra · ${clinica.nombre}`}
+        descripcion={esPack ? 'Adquiere tu pack de salud veterinario online con tu DNI.' : 'Completa tus datos y elige recojo en sede o delivery en Jaén.'}
+        ruta="/checkout"
+      />
+      <CabeceraPagina
+        etiqueta={esPack ? 'Pack de salud online' : 'Checkout seguro'}
+        titulo={esPack ? `Adquirir ${packActivo?.name || 'pack'}` : 'Finalizar compra'}
+        texto={
+          esPack
+            ? 'Ingresa tus datos, DNI y el nombre de tu mascota para activar o vincular su pack en recepción.'
+            : 'Ingresa tus datos para recibir tu código QR de recojo o rastrear tu delivery en Jaén.'
+        }
+      />
       <section className="seccion crema">
         <div className="contenedor">
-          {loadingCfg ? (
-            <p>Cargando opciones de pago y entrega...</p>
-          ) : lista.length === 0 && faltantes.length === 0 ? (
+          {loadingCfg || (esPack && cargandoPacks) ? (
+            <p>Cargando opciones de pago...</p>
+          ) : esPack && (!packsActivos || !packActivo) ? (
+            <div className="checkout-card">
+              <h2>Este pack no está disponible en esta sede</h2>
+              <p>Es posible que el plan ya no esté activo en la página web o corresponda a otra sede.</p>
+              <Link className="btn btn-primario" to="/planes">
+                <span>Ver packs disponibles</span>
+                <Icon name="arrow" size={16} />
+              </Link>
+            </div>
+          ) : !esPack && lista.length === 0 && faltantes.length === 0 ? (
             <div className="checkout-card">
               <h2>Tu carrito está vacío</h2>
               <p>Agrega productos de nuestra tienda para continuar con la compra.</p>
@@ -412,7 +468,7 @@ export function Component() {
                   </div>
                 )}
 
-                {faltantes.length > 0 && (
+                {!esPack && faltantes.length > 0 && (
                   <div className="checkout-error" role="alert">
                     <p style={{ margin: '0 0 8px' }}>
                       En <strong>{sedeActiva?.name || 'esta sede'}</strong> no hay stock disponible de:
@@ -453,7 +509,7 @@ export function Component() {
                       placeholder="correo@ejemplo.com"
                       disabled={Boolean(reserva)}
                     />
-                    <small>Aquí enviaremos tu comprobante, QR de recojo y enlace de rastreo.</small>
+                    <small>Aquí enviaremos tu comprobante y código QR del {esPack ? 'pack' : 'pedido'}.</small>
                   </label>
                   <label className="campo">
                     <span>Celular / WhatsApp *</span>
@@ -469,101 +525,141 @@ export function Component() {
                     />
                   </label>
                   <label className="campo">
-                    <span>DNI (opcional)</span>
+                    <span>{esPack ? 'DNI *' : 'DNI (opcional)'}</span>
                     <input
                       inputMode="numeric"
+                      required={esPack}
+                      minLength={esPack ? 8 : undefined}
                       maxLength={8}
                       value={form.customer_doc_number}
                       onChange={(e) => setForm({ ...form, customer_doc_number: soloNumeros(e.target.value, 8) })}
                       placeholder="8 dígitos de tu DNI"
                       disabled={Boolean(reserva)}
                     />
+                    {esPack && <small>Con tu DNI vincularemos este pack con tu mascota en clínica.</small>}
                   </label>
                 </div>
 
-                <h2>2. Modalidad de entrega (solo {cfg?.delivery_city || 'Jaén'})</h2>
-                <div className="radio-cards">
-                  {(cfg?.pickup_enabled ?? true) && (
-                    <label className={`radio-card ${form.delivery_type === 'pickup' ? 'on' : ''}`}>
-                      <input
-                        type="radio"
-                        name="delivery_type"
-                        checked={form.delivery_type === 'pickup'}
-                        disabled={Boolean(reserva)}
-                        onChange={() => setForm({ ...form, delivery_type: 'pickup' })}
-                      />
-                      <div>
-                        <strong>Recoger en clínica · Gratis</strong>
-                        <small>{cfg?.pickup_address || clinica.direccion}</small>
-                        {cfg?.pickup_hours && <small>{cfg.pickup_hours}</small>}
-                      </div>
-                    </label>
-                  )}
-                  {(cfg?.delivery_enabled ?? true) && (
-                    <label className={`radio-card ${form.delivery_type === 'delivery' ? 'on' : ''}`}>
-                      <input
-                        type="radio"
-                        name="delivery_type"
-                        checked={form.delivery_type === 'delivery'}
-                        disabled={Boolean(reserva)}
-                        onChange={() => setForm({ ...form, delivery_type: 'delivery' })}
-                      />
-                      <div>
-                        <strong>
-                          Delivery solo en {cfg?.delivery_city || 'Jaén'}
-                          {zonaUnica ? ` · ${precio(deliveryBaseFee)}` : ''}
-                        </strong>
-                        <small>
-                          {freeMin != null && subtotal >= freeMin
-                            ? `Envío gratis por compras desde ${precio(freeMin)}`
-                            : zonaUnica
-                              ? `Precio fijo para todo ${cfg?.delivery_city || 'Jaén'} (solo ${cfg?.delivery_city || 'Jaén'})`
-                              : `Desde ${precio(zonas[0]?.fee ?? 5)} · Cobertura urbana en ${cfg?.delivery_city || 'Jaén'}`}
-                        </small>
-                      </div>
-                    </label>
-                  )}
-                </div>
-
-                {form.delivery_type === 'delivery' && (
-                  <div className="campo-grid">
-                    {zonas.length > 1 && (
+                {esPack ? (
+                  <>
+                    <h2>2. Datos de tu mascota</h2>
+                    <div className="campo-grid">
                       <label className="campo">
-                        <span>Zona en {cfg?.delivery_city || 'Jaén'} *</span>
-                        <select
-                          value={zonaActiva?.id || ''}
+                        <span>Nombre de tu mascota *</span>
+                        <input
+                          required
+                          minLength={1}
+                          maxLength={50}
+                          value={form.pet_name}
+                          onChange={(e) => setForm({ ...form, pet_name: soloAlfanum(e.target.value).slice(0, 50) })}
+                          placeholder="Ej. Lolita"
                           disabled={Boolean(reserva)}
-                          onChange={(e) => setForm({ ...form, delivery_zone_id: e.target.value })}
+                        />
+                      </label>
+                      <label className="campo">
+                        <span>Especie *</span>
+                        <select
+                          value={form.pet_species_id}
+                          disabled={Boolean(reserva)}
+                          onChange={(e) => setForm({ ...form, pet_species_id: e.target.value })}
                         >
-                          {zonas.map((z) => (
-                            <option key={z.id} value={z.id}>
-                              {z.name} ({precio(z.fee)})
-                            </option>
-                          ))}
+                          <option value="1">Canino (Perro)</option>
+                          <option value="2">Felino (Gato)</option>
+                          <option value="3">Ave</option>
+                          <option value="4">Conejo</option>
+                          <option value="5">Hámster</option>
+                          <option value="6">Roedor</option>
                         </select>
                       </label>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <h2>2. Modalidad de entrega (solo {cfg?.delivery_city || 'Jaén'})</h2>
+                    <div className="radio-cards">
+                      {(cfg?.pickup_enabled ?? true) && (
+                        <label className={`radio-card ${form.delivery_type === 'pickup' ? 'on' : ''}`}>
+                          <input
+                            type="radio"
+                            name="delivery_type"
+                            checked={form.delivery_type === 'pickup'}
+                            disabled={Boolean(reserva)}
+                            onChange={() => setForm({ ...form, delivery_type: 'pickup' })}
+                          />
+                          <div>
+                            <strong>Recoger en clínica · Gratis</strong>
+                            <small>{cfg?.pickup_address || clinica.direccion}</small>
+                            {cfg?.pickup_hours && <small>{cfg.pickup_hours}</small>}
+                          </div>
+                        </label>
+                      )}
+                      {(cfg?.delivery_enabled ?? true) && (
+                        <label className={`radio-card ${form.delivery_type === 'delivery' ? 'on' : ''}`}>
+                          <input
+                            type="radio"
+                            name="delivery_type"
+                            checked={form.delivery_type === 'delivery'}
+                            disabled={Boolean(reserva)}
+                            onChange={() => setForm({ ...form, delivery_type: 'delivery' })}
+                          />
+                          <div>
+                            <strong>
+                              Delivery solo en {cfg?.delivery_city || 'Jaén'}
+                              {zonaUnica ? ` · ${precio(deliveryBaseFee)}` : ''}
+                            </strong>
+                            <small>
+                              {freeMin != null && subtotal >= freeMin
+                                ? `Envío gratis por compras desde ${precio(freeMin)}`
+                                : zonaUnica
+                                  ? `Precio fijo para todo ${cfg?.delivery_city || 'Jaén'} (solo ${cfg?.delivery_city || 'Jaén'})`
+                                  : `Desde ${precio(zonas[0]?.fee ?? 5)} · Cobertura urbana en ${cfg?.delivery_city || 'Jaén'}`}
+                            </small>
+                          </div>
+                        </label>
+                      )}
+                    </div>
+
+                    {form.delivery_type === 'delivery' && (
+                      <div className="campo-grid">
+                        {zonas.length > 1 && (
+                          <label className="campo">
+                            <span>Zona en {cfg?.delivery_city || 'Jaén'} *</span>
+                            <select
+                              value={zonaActiva?.id || ''}
+                              disabled={Boolean(reserva)}
+                              onChange={(e) => setForm({ ...form, delivery_zone_id: e.target.value })}
+                            >
+                              {zonas.map((z) => (
+                                <option key={z.id} value={z.id}>
+                                  {z.name} ({precio(z.fee)})
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                        )}
+                        <label className={`campo ${zonaUnica ? 'campo-full' : ''}`}>
+                          <span>Dirección exacta en {cfg?.delivery_city || 'Jaén'} *</span>
+                          <input
+                            required
+                            minLength={5}
+                            value={form.delivery_address}
+                            onChange={(e) => setForm({ ...form, delivery_address: soloAlfanum(e.target.value) })}
+                            placeholder="Ej. Calle Bolívar 420, Jaén"
+                            disabled={Boolean(reserva)}
+                          />
+                        </label>
+                        <label className="campo campo-full">
+                          <span>Referencia para el repartidor (opcional)</span>
+                          <input
+                            value={form.delivery_reference}
+                            onChange={(e) => setForm({ ...form, delivery_reference: soloAlfanum(e.target.value) })}
+                            placeholder="Ej. Casa verde frente al parque"
+                            disabled={Boolean(reserva)}
+                          />
+                        </label>
+                      </div>
                     )}
-                    <label className={`campo ${zonaUnica ? 'campo-full' : ''}`}>
-                      <span>Dirección exacta en {cfg?.delivery_city || 'Jaén'} *</span>
-                      <input
-                        required
-                        minLength={5}
-                        value={form.delivery_address}
-                        onChange={(e) => setForm({ ...form, delivery_address: soloAlfanum(e.target.value) })}
-                        placeholder="Ej. Calle Bolívar 420, Jaén"
-                        disabled={Boolean(reserva)}
-                      />
-                    </label>
-                    <label className="campo campo-full">
-                      <span>Referencia para el repartidor (opcional)</span>
-                      <input
-                        value={form.delivery_reference}
-                        onChange={(e) => setForm({ ...form, delivery_reference: soloAlfanum(e.target.value) })}
-                        placeholder="Ej. Casa verde frente al parque"
-                        disabled={Boolean(reserva)}
-                      />
-                    </label>
-                  </div>
+                  </>
                 )}
 
                 <div className="campo-grid">
@@ -574,7 +670,7 @@ export function Component() {
                       maxLength={300}
                       value={form.notes}
                       onChange={(e) => setForm({ ...form, notes: soloAlfanum(e.target.value) })}
-                      placeholder="Ej. Llámeme antes de ir a entregar el pedido o escríbame al WhatsApp"
+                      placeholder={esPack ? 'Ej. Ya tengo historia clínica en la veterinaria' : 'Ej. Llámeme antes de ir a entregar el pedido o escríbame al WhatsApp'}
                       disabled={Boolean(reserva)}
                     />
                   </label>
@@ -583,13 +679,13 @@ export function Component() {
                 {!reserva ? (
                   <div className="checkout-acciones">
                     {cfg?.gateway_provider !== 'none' ? (
-                      <button type="submit" className="btn btn-primario btn-ancho" disabled={busy || faltantes.length > 0 || lista.length === 0}>
-                        <span>{busy ? 'Reservando stock...' : `Continuar al pago · ${precio(total)}`}</span>
+                      <button type="submit" className="btn btn-primario btn-ancho" disabled={busy || (!esPack && (faltantes.length > 0 || lista.length === 0))}>
+                        <span>{busy ? (esPack ? 'Preparando pago...' : 'Reservando stock...') : `Continuar al pago · ${precio(total)}`}</span>
                         <Icon name="arrow" size={18} />
                       </button>
                     ) : (
                       <a className="btn btn-primario btn-ancho" href={waLink(pedidoWa)} target="_blank" rel="noopener noreferrer">
-                        <span>Confirmar pedido por WhatsApp · {precio(total)}</span>
+                        <span>Confirmar por WhatsApp · {precio(total)}</span>
                         <Icon name="whatsapp" size={18} />
                       </a>
                     )}
@@ -671,37 +767,66 @@ export function Component() {
                 {reserva && segundosRestantes !== null && (
                   <div className={`resumen-timer ${segundosRestantes <= 120 ? 'urgente' : ''}`} role="timer" aria-live="polite">
                     <div>
-                      <strong>Stock reservado · {reserva.order.order_code}</strong>
+                      <strong>{esPack ? 'Pack reservado' : 'Stock reservado'} · {reserva.order.order_code}</strong>
                       <small>Completa tu pago antes de que expire el tiempo.</small>
                     </div>
                     <span className="resumen-timer-reloj">{formatoMinutero(segundosRestantes)}</span>
                   </div>
                 )}
                 <h2>Resumen</h2>
-                <ul>
-                  {lista.map((p) => (
-                    <li key={p.id}>
+                {esPack && packActivo ? (
+                  <>
+                    <ul>
+                      <li>
+                        <span>1 × {packActivo.name}</span>
+                        <strong>{precio(packActivo.price)}</strong>
+                      </li>
+                    </ul>
+                    {Number(packActivo.discount_percent || 0) > 0 && Number(packActivo.regular_price) > Number(packActivo.price) && (
+                      <div className="resumen-linea">
+                        <span>Descuento web (-{packActivo.discount_percent}%)</span>
+                        <span>-{precio(Number(packActivo.regular_price) - Number(packActivo.price))}</span>
+                      </div>
+                    )}
+                    <div className="resumen-linea">
+                      <span>Vigencia</span>
+                      <span>{packActivo.term_months} {packActivo.term_months === 1 ? 'mes' : 'meses'}</span>
+                    </div>
+                    {sedeActiva && (
+                      <div className="resumen-linea">
+                        <span>Sede</span>
+                        <span>{sedeActiva.name}</span>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <ul>
+                      {lista.map((p) => (
+                        <li key={p.id}>
+                          <span>
+                            {items[p.id]} × {p.nombre}
+                          </span>
+                          <strong>{precio(p.precio * items[p.id])}</strong>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="resumen-linea">
+                      <span>Subtotal</span>
+                      <span>{precio(subtotal)}</span>
+                    </div>
+                    <div className="resumen-linea">
                       <span>
-                        {items[p.id]} × {p.nombre}
+                        {form.delivery_type === 'delivery'
+                          ? zonaUnica
+                            ? `Delivery (Todo ${cfg?.delivery_city || 'Jaén'})`
+                            : `Delivery (${zonaActiva?.name || 'Jaén'})`
+                          : 'Recojo en clínica'}
                       </span>
-                      <strong>{precio(p.precio * items[p.id])}</strong>
-                    </li>
-                  ))}
-                </ul>
-                <div className="resumen-linea">
-                  <span>Subtotal</span>
-                  <span>{precio(subtotal)}</span>
-                </div>
-                <div className="resumen-linea">
-                  <span>
-                    {form.delivery_type === 'delivery'
-                      ? zonaUnica
-                        ? `Delivery (Todo ${cfg?.delivery_city || 'Jaén'})`
-                        : `Delivery (${zonaActiva?.name || 'Jaén'})`
-                      : 'Recojo en clínica'}
-                  </span>
-                  <span>{deliveryFee === 0 ? 'Gratis' : precio(deliveryFee)}</span>
-                </div>
+                      <span>{deliveryFee === 0 ? 'Gratis' : precio(deliveryFee)}</span>
+                    </div>
+                  </>
+                )}
                 <div className="resumen-total">
                   <span>Total a pagar</span>
                   <strong>{precio(total)}</strong>

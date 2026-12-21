@@ -40,7 +40,7 @@ export async function onRequestGet({ request, env }) {
   return new Response(JSON.stringify(data), {
     headers: {
       'content-type': 'application/json; charset=utf-8',
-      'cache-control': 'public, max-age=30, stale-while-revalidate=60',
+      'cache-control': 'no-store',
     },
   })
 }
