@@ -185,7 +185,7 @@ export function Component() {
 
               <form className="checkout-card pedido-buscar" onSubmit={buscar}>
                 <h2>Consulta tu pedido</h2>
-                <p className="nota">Ingresa el código de tu compra (ej. <strong>PED-7K4M9Q</strong> o <strong>PACK-7K4M9Q</strong>) y el número de celular o DNI con el que compraste.</p>
+                <p className="nota">Ingresa el código de tu compra (ej. <strong>PED-7K4M9Q</strong> o <strong>PACK-7K4M9Q</strong>) y el celular, DNI o RUC con el que compraste.</p>
                 <div className="campo-grid">
                   <label className="campo">
                     <span>Código de pedido o pack *</span>
@@ -197,12 +197,12 @@ export function Component() {
                     />
                   </label>
                   <label className="campo">
-                    <span>Celular / DNI (o clave de rastreo) *</span>
+                    <span>Celular / DNI / RUC (o clave de rastreo) *</span>
                     <input
                       required
                       value={tokenIn}
                       onChange={(e) => setTokenIn(e.target.value)}
-                      placeholder="Ej. 942000111 o tu DNI"
+                      placeholder="Ej. 942000111, DNI o RUC"
                     />
                   </label>
                 </div>
