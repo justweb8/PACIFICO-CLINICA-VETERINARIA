@@ -1,10 +1,11 @@
 import QRCode from 'qrcode'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import Icon from '../components/Icon'
 import Seo from '../components/Seo'
 import { CabeceraPagina } from '../components/ui'
 import { useContenido } from '../contenido'
+import { docTypeButtonLabel, docTypeTitle, downloadComprobantePdf } from '../lib/comprobantePdf'
 
 const PASOS_RECOJO = [
   { key: 'paid', label: 'Pagado' },
@@ -66,7 +67,9 @@ export function Component() {
   const [order, setOrder] = useState(null)
   const [qrSrc, setQrSrc] = useState('')
   const [loading, setLoading] = useState(false)
+  const [busyPdf, setBusyPdf] = useState(false)
   const [err, setErr] = useState('')
+  const pdfAutoRef = useRef(false)
 
   useEffect(() => {
     setListo(true)
@@ -113,12 +116,30 @@ export function Component() {
   }, [order?.qr_token])
 
   useEffect(() => {
-    if (!order || ['delivered', 'cancelled', 'expired'].includes(order.status)) return
+    const elecWait = order?.invoice && ['pending', 'sent'].includes(order.invoice.electronic_status)
+    if (!order || (['delivered', 'cancelled', 'expired'].includes(order.status) && !elecWait)) return
     const id = setInterval(() => {
       if (codigoUrl && tokenUrl) void cargar(codigoUrl, tokenUrl)
-    }, 20000)
+    }, elecWait ? 6000 : 20000)
     return () => clearInterval(id)
   }, [order, codigoUrl, tokenUrl, cargar])
+
+  const descargarPdf = useCallback(async () => {
+    if (!order || busyPdf) return
+    setBusyPdf(true)
+    try {
+      await downloadComprobantePdf(order, clinica)
+    } finally {
+      setBusyPdf(false)
+    }
+  }, [order, busyPdf, clinica])
+
+  useEffect(() => {
+    if (order && params.get('pdf') === '1' && !pdfAutoRef.current) {
+      pdfAutoRef.current = true
+      void descargarPdf()
+    }
+  }, [order, params, descargarPdf])
 
   function buscar(e) {
     e.preventDefault()
@@ -287,6 +308,35 @@ export function Component() {
                   </div>
                 )}
 
+                {order.payment_status === 'paid' && (
+                  <div className="pedido-comprobante-box">
+                    <div>
+                      <span className="pedido-comp-tipo">
+                        {docTypeTitle(order.invoice?.document_type || order.requested_doc_type || '00')}
+                        {order.invoice?.label ? ` · ${order.invoice.label}` : order.invoice_label ? ` · ${order.invoice_label}` : ''}
+                      </span>
+                      <p className="nota">
+                        {order.invoice?.document_type === '01' || order.invoice?.document_type === '03'
+                          ? order.invoice?.electronic_status === 'accepted'
+                            ? 'Comprobante aceptado por SUNAT.'
+                            : order.invoice?.electronic_status === 'rejected'
+                              ? 'Comprobante observado por SUNAT — contacta a la clínica.'
+                              : 'Comprobante emitido · en validación con SUNAT.'
+                          : 'Comprobante de compra emitido por la clínica.'}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn btn-primario"
+                      disabled={busyPdf}
+                      onClick={() => void descargarPdf()}
+                    >
+                      <span>{busyPdf ? 'Generando PDF...' : docTypeButtonLabel(order.invoice?.document_type || order.requested_doc_type || '00')}</span>
+                      <Icon name="arrow" size={16} />
+                    </button>
+                  </div>
+                )}
+
                 {!esPack && order.delivery_type === 'delivery' && (
                   <div className="pedido-delivery-box">
                     <h3>Delivery en {order.delivery_city || 'Jaén'}</h3>
@@ -303,7 +353,16 @@ export function Component() {
                 <h2>{esPack ? 'Detalle del pack' : 'Detalle de compra'}</h2>
                 <p className="nota"><strong>Comprador:</strong> {order.customer_name}</p>
                 {order.customer_doc_number && (
-                  <p className="nota"><strong>DNI:</strong> {order.customer_doc_number}</p>
+                  <p className="nota">
+                    <strong>{order.customer_doc_type === '6' || order.customer_doc_number.length === 11 ? 'RUC' : 'DNI'}:</strong>{' '}
+                    {order.customer_doc_number}
+                  </p>
+                )}
+                {(order.invoice?.customer_address || order.customer_address) && (
+                  <p className="nota"><strong>Dirección fiscal:</strong> {order.invoice?.customer_address || order.customer_address}</p>
+                )}
+                {order.pet_owner_dni && order.pet_owner_dni !== order.customer_doc_number && (
+                  <p className="nota"><strong>DNI del tutor:</strong> {order.pet_owner_dni}</p>
                 )}
                 {esPack && order.pet_name && (
                   <p className="nota"><strong>Mascota indicada:</strong> {order.pet_name}{order.pet_species_name ? ` (${order.pet_species_name})` : ''}</p>
@@ -329,6 +388,17 @@ export function Component() {
                   <span>Total pagado</span>
                   <strong>{precio(order.total)}</strong>
                 </div>
+                {order.payment_status === 'paid' && (
+                  <button
+                    type="button"
+                    className="btn btn-primario btn-ancho"
+                    style={{ marginBottom: 10 }}
+                    disabled={busyPdf}
+                    onClick={() => void descargarPdf()}
+                  >
+                    <span>{busyPdf ? 'Generando PDF...' : docTypeButtonLabel(order.invoice?.document_type || order.requested_doc_type || '00')}</span>
+                  </button>
+                )}
                 <a
                   className="btn btn-secundario btn-ancho"
                   href={waLink(`Hola ${clinica.nombre}, consulto por mi pedido ${order.order_code}.`)}

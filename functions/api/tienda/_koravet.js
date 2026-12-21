@@ -66,14 +66,40 @@ export async function sendOrderEmail(env, requestUrl, runtime, order) {
   if (!env.RESEND_API_KEY) return { sent: false, reason: 'no_resend_key' }
 
   const trackUrl = trackUrlFor(requestUrl, order)
+  const pdfUrl = `${trackUrl}&pdf=1`
   const isPack = order.order_kind === 'pack'
   const isDelivery = !isPack && order.delivery_type === 'delivery'
+  const inv = order.invoice
+  const invDocType = inv?.document_type || order.requested_doc_type || '00'
+  const invTitle =
+    invDocType === '01'
+      ? 'Factura Electrónica'
+      : invDocType === '03'
+        ? 'Boleta de Venta Electrónica'
+        : 'Comprobante de Venta'
+  const invBtn =
+    invDocType === '01'
+      ? 'Descargar Factura (PDF)'
+      : invDocType === '03'
+        ? 'Descargar Boleta (PDF)'
+        : 'Descargar Comprobante (PDF)'
+  const invDocLabel =
+    inv?.customer_doc_type === '6' || (order.customer_doc_number || '').length === 11 ? 'RUC' : 'DNI'
   const itemsHtml = (order.items || [])
     .map(
       (it) =>
         `<tr><td style="padding:6px 0;border-bottom:1px solid #eee">${it.quantity} × ${it.item_name}</td><td style="padding:6px 0;border-bottom:1px solid #eee;text-align:right">S/ ${Number(it.line_total).toFixed(2)}</td></tr>`,
     )
     .join('')
+
+  const invoiceHtml = inv
+    ? `<div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:13px">
+         <div style="font-weight:700;color:#0f172a">${invTitle} · ${inv.label}</div>
+         ${inv.company_ruc ? `<div style="color:#475569;margin-top:2px">Emisor: ${inv.company_name} (RUC ${inv.company_ruc})</div>` : ''}
+         ${order.customer_doc_number ? `<div style="color:#475569;margin-top:2px">${invDocLabel}: ${order.customer_doc_number}</div>` : ''}
+         ${(inv.customer_address || order.customer_address) ? `<div style="color:#475569;margin-top:2px">Dirección: ${inv.customer_address || order.customer_address}</div>` : ''}
+       </div>`
+    : ''
 
   const html = `
   <div style="font-family:system-ui,Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#1e293b">
@@ -83,6 +109,7 @@ export async function sendOrderEmail(env, requestUrl, runtime, order) {
       <strong style="color:#065f46">PAGADO ONLINE · S/ ${Number(order.total).toFixed(2)}</strong>
       <div style="font-size:13px;color:#047857;margin-top:4px">${order.payment_method_label || 'Pago online'}</div>
     </div>
+    ${invoiceHtml}
     ${
       isPack
         ? `<p style="margin:0 0 8px"><strong>Mascota indicada:</strong> ${order.pet_name || 'Por asignar'}${order.pet_species_name ? ` (${order.pet_species_name})` : ''}</p>
@@ -105,8 +132,11 @@ export async function sendOrderEmail(env, requestUrl, runtime, order) {
     ${order.notes ? `<p style="margin:0 0 12px"><strong>Detalle indicado:</strong> ${order.notes}</p>` : ''}
     <table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:14px">${itemsHtml}</table>
     <p style="margin:20px 0">
-      <a href="${trackUrl}" style="display:inline-block;background:#0d9488;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:999px">
+      <a href="${trackUrl}" style="display:inline-block;background:#0d9488;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:999px;margin-right:8px;margin-bottom:8px">
         ${isPack ? 'Ver estado y QR de mi pack' : isDelivery ? 'Rastrear mi pedido en vivo' : 'Ver mi código QR de recojo'}
+      </a>
+      <a href="${pdfUrl}" style="display:inline-block;background:#0f172a;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:999px;margin-bottom:8px">
+        ${invBtn}
       </a>
     </p>
   </div>`

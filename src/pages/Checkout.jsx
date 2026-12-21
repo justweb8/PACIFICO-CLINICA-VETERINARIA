@@ -30,6 +30,7 @@ function loadCss(href) {
 }
 
 const soloLetras = (v) => v.replace(/[^A-Za-zÁÉÍÓÚáéíóúÑñÜü\s]/g, '')
+const soloRazonSocial = (v) => v.replace(/[^A-Za-zÁÉÍÓÚáéíóúÑñÜü0-9\s.,&\-/()]/g, '')
 const soloCorreo = (v) => v.replace(/[^A-Za-z0-9@._+-]/g, '')
 const soloNumeros = (v, max = 12) => v.replace(/\D/g, '').slice(0, max)
 const soloAlfanum = (v) => v.replace(/[^A-Za-zÁÉÍÓÚáéíóúÑñÜü0-9\s.,#\-/°()?!:;]/g, '')
@@ -61,15 +62,19 @@ export function Component() {
   const [tarjeta, setTarjeta] = useState({ numero: '', mes: '', anio: '', cvv: '' })
   const [segundosRestantes, setSegundosRestantes] = useState(null)
   const [pagoPaso, setPagoPaso] = useState(null) // null | 'procesando' | 'confirmado' | 'completado'
+  const [docLookup, setDocLookup] = useState({ status: 'idle', msg: '', key: '' })
   const izipayRef = useRef(null)
   const expiradoRef = useRef(false)
   const pagandoRef = useRef(false)
 
   const [form, setForm] = useState({
+    requested_doc_type: '00',
     customer_name: '',
     customer_email: '',
     customer_phone: '',
     customer_doc_number: '',
+    customer_address: '',
+    pet_owner_dni: '',
     pet_name: '',
     pet_species_id: '1',
     delivery_type: 'pickup',
@@ -93,15 +98,97 @@ export function Component() {
         setCfg(d)
         const defDeliv = d.pickup_enabled ? 'pickup' : 'delivery'
         const defZone = d.delivery_zones?.[0]?.id || ''
+        const defDoc = d.electronic_billing
+          ? d.boleta_enabled
+            ? '03'
+            : d.factura_enabled
+              ? '01'
+              : '00'
+          : '00'
         setForm((prev) => ({
           ...prev,
           delivery_type: defDeliv,
           delivery_zone_id: defZone,
+          requested_doc_type: defDoc,
         }))
       })
       .catch((e) => setErr(e.message))
       .finally(() => setLoadingCfg(false))
   }, [sedeSlug])
+
+  const facturacionWeb = Boolean(cfg?.electronic_billing && (cfg?.boleta_enabled || cfg?.factura_enabled))
+  const tipoComp = facturacionWeb ? form.requested_doc_type : '00'
+  const esFactura = facturacionWeb && tipoComp === '01'
+  const esBoleta = facturacionWeb && tipoComp === '03'
+
+  async function consultarDocumento(docType, docNum, target = 'main') {
+    const clean = soloNumeros(docNum, docType === '6' ? 11 : 8)
+    const needed = docType === '6' ? 11 : 8
+    if (clean.length !== needed) return
+    const key = `${target}:${docType}:${clean}`
+    setDocLookup({ status: 'loading', msg: docType === '6' ? 'Consultando RUC en SUNAT...' : 'Consultando DNI en RENIEC...', key })
+    try {
+      const r = await fetch('/api/tienda/documento', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ type: docType, number: clean, sedeSlug: sedeSlug || undefined }),
+      })
+      const d = await r.json()
+      if (!r.ok || !d?.doc) throw new Error(d?.error || 'No encontramos ese documento.')
+      const info = d.doc
+      if (target === 'main') {
+        setForm((prev) => ({
+          ...prev,
+          customer_name: info.full_name
+            ? docType === '6'
+              ? soloRazonSocial(info.full_name)
+              : soloLetras(info.full_name)
+            : prev.customer_name,
+          customer_address:
+            docType === '6' && info.address
+              ? soloAlfanum(info.address)
+              : prev.customer_address,
+        }))
+      } else if (target === 'tutor') {
+        setForm((prev) => ({
+          ...prev,
+          customer_name: prev.customer_name || (info.full_name ? soloRazonSocial(info.full_name) : prev.customer_name),
+        }))
+      }
+      setDocLookup({
+        status: info.full_name ? 'ok' : 'warn',
+        msg: info.full_name
+          ? docType === '6'
+            ? 'Razón social y dirección cargadas desde SUNAT.'
+            : 'Nombre completado desde RENIEC.'
+          : 'No hallado en padrón público. Escríbelo manualmente.',
+        key,
+      })
+    } catch {
+      setDocLookup({
+        status: 'warn',
+        msg: 'No se pudo autocompletar ahora. Puedes ingresarlo manualmente.',
+        key,
+      })
+    }
+  }
+
+  useEffect(() => {
+    if (!facturacionWeb || reserva) return
+    const type = esFactura ? '6' : '1'
+    const len = esFactura ? 11 : 8
+    const clean = soloNumeros(form.customer_doc_number, len)
+    if (clean.length !== len) {
+      setDocLookup((prev) => (prev.status !== 'idle' ? { status: 'idle', msg: '', key: '' } : prev))
+      return
+    }
+    const key = `main:${type}:${clean}`
+    if (docLookup.key === key) return
+    const id = setTimeout(() => {
+      void consultarDocumento(type, clean, 'main')
+    }, 250)
+    return () => clearTimeout(id)
+  }, [facturacionWeb, esFactura, form.customer_doc_number, reserva, sedeSlug])
 
   const zonas = cfg?.delivery_zones || []
   const zonaUnica = zonas.length <= 1
@@ -320,16 +407,30 @@ export function Component() {
     if (!esPack && lista.length === 0) return setErr('Tu carrito está vacío.')
     if (esPack && (!packActivo || !packsActivos)) return setErr('Este pack ya no está disponible en esta sede.')
 
-    const nombreLimpio = soloLetras(form.customer_name).trim()
-    if (nombreLimpio.length < 2) return setErr('Ingresa tu nombre completo (solo letras).')
+    const nombreLimpio = (esFactura ? soloRazonSocial(form.customer_name) : soloLetras(form.customer_name)).trim()
+    if (nombreLimpio.length < 2) {
+      return setErr(esFactura ? 'Ingresa la razón social de la empresa.' : 'Ingresa tu nombre completo (solo letras).')
+    }
     const telLimpio = soloNumeros(form.customer_phone, 12)
     if (telLimpio.length < 6) return setErr('Ingresa un celular o WhatsApp válido (solo números).')
-    const docClean = soloNumeros(form.customer_doc_number, 8)
-    if (esPack && docClean.length !== 8) {
-      return setErr('Ingresa tu DNI de 8 dígitos para vincular el pack con tu mascota.')
-    }
-    if (!esPack && docClean.length > 0 && docClean.length !== 8) {
-      return setErr('El DNI debe tener exactamente 8 dígitos.')
+    const docClean = soloNumeros(form.customer_doc_number, esFactura ? 11 : 8)
+    const tutorDniClean = soloNumeros(form.pet_owner_dni, 8)
+    if (esFactura) {
+      if (docClean.length !== 11 || !/^(10|15|17|20)/.test(docClean)) {
+        return setErr('Ingresa un RUC válido de 11 dígitos (inicia en 10, 15, 17 o 20).')
+      }
+      if (esPack && tutorDniClean.length !== 8) {
+        return setErr('Para comprar un pack con Factura, ingresa el DNI de 8 dígitos del dueño de la mascota.')
+      }
+    } else if (esBoleta) {
+      if (docClean.length !== 8) return setErr('Ingresa un DNI válido de 8 dígitos para tu boleta electrónica.')
+    } else {
+      if (esPack && docClean.length !== 8) {
+        return setErr('Ingresa tu DNI de 8 dígitos para vincular el pack con tu mascota.')
+      }
+      if (!esPack && docClean.length > 0 && docClean.length !== 8) {
+        return setErr('El DNI debe tener exactamente 8 dígitos.')
+      }
     }
     const petNameClean = soloAlfanum(form.pet_name).trim().slice(0, 50)
     if (esPack && petNameClean.length < 1) {
@@ -339,16 +440,21 @@ export function Component() {
     setBusy(true)
     setErr('')
     try {
-      const docType = docClean.length === 8 ? '1' : null
+      const docType = esFactura ? '6' : docClean.length === 8 ? '1' : null
+      const reqDocType = facturacionWeb ? tipoComp : '00'
       const endpoint = esPack ? '/api/tienda/reservar-pack' : '/api/tienda/reservar'
       const bodyPayload = esPack
         ? {
             sedeSlug: sedeSlug || undefined,
             plan_id: packActivo.id,
+            requested_doc_type: reqDocType,
             customer_name: nombreLimpio,
             customer_email: form.customer_email.trim(),
             customer_phone: telLimpio,
+            customer_doc_type: docType,
             customer_doc_number: docClean,
+            customer_address: esFactura ? soloAlfanum(form.customer_address).trim() || null : null,
+            pet_owner_dni: esFactura ? tutorDniClean : docClean,
             pet_name: petNameClean,
             pet_species_id: Number(form.pet_species_id || 1),
             notes: form.notes.trim(),
@@ -359,11 +465,13 @@ export function Component() {
             delivery_zone_id: zonaActiva?.id || null,
             delivery_address: form.delivery_type === 'delivery' ? form.delivery_address : null,
             delivery_reference: form.delivery_type === 'delivery' ? form.delivery_reference : null,
+            requested_doc_type: reqDocType,
             customer_name: nombreLimpio,
             customer_email: form.customer_email.trim(),
             customer_phone: telLimpio,
             customer_doc_type: docType,
             customer_doc_number: docClean || null,
+            customer_address: esFactura ? soloAlfanum(form.customer_address).trim() || null : null,
             notes: form.notes.trim(),
             items: lista.map((p) => ({ item_id: p.id, quantity: items[p.id] })),
           }
@@ -491,18 +599,136 @@ export function Component() {
                 )}
 
                 <h2>1. Tus datos</h2>
+                {facturacionWeb && (
+                  <div className="checkout-comprobante-sel">
+                    <span className="checkout-comprobante-lbl">Comprobante electrónico</span>
+                    <div className="radio-cards">
+                      {cfg?.boleta_enabled && (
+                        <label className={`radio-card ${tipoComp === '03' ? 'on' : ''}`}>
+                          <input
+                            type="radio"
+                            name="requested_doc_type"
+                            checked={tipoComp === '03'}
+                            disabled={Boolean(reserva)}
+                            onChange={() => {
+                              setDocLookup({ status: 'idle', msg: '', key: '' })
+                              setForm((prev) => ({
+                                ...prev,
+                                requested_doc_type: '03',
+                                customer_doc_number: soloNumeros(prev.customer_doc_number, 8),
+                                customer_address: '',
+                              }))
+                            }}
+                          />
+                          <div>
+                            <strong>Boleta electrónica</strong>
+                            <small>Con tu DNI (autocompleta desde RENIEC)</small>
+                          </div>
+                        </label>
+                      )}
+                      {cfg?.factura_enabled && (
+                        <label className={`radio-card ${tipoComp === '01' ? 'on' : ''}`}>
+                          <input
+                            type="radio"
+                            name="requested_doc_type"
+                            checked={tipoComp === '01'}
+                            disabled={Boolean(reserva)}
+                            onChange={() => {
+                              setDocLookup({ status: 'idle', msg: '', key: '' })
+                              setForm((prev) => ({
+                                ...prev,
+                                requested_doc_type: '01',
+                                pet_owner_dni: prev.pet_owner_dni || (prev.customer_doc_number.length === 8 ? prev.customer_doc_number : ''),
+                                customer_doc_number: '',
+                                customer_name: '',
+                              }))
+                            }}
+                          />
+                          <div>
+                            <strong>Factura electrónica</strong>
+                            <small>Con RUC (autocompleta razón social y dirección SUNAT)</small>
+                          </div>
+                        </label>
+                      )}
+                    </div>
+                  </div>
+                )}
+
                 <div className="campo-grid">
+                  {facturacionWeb ? (
+                    <label className="campo">
+                      <span>{esFactura ? 'RUC (11 dígitos) *' : 'DNI (8 dígitos) *'}</span>
+                      <div className="campo-doc-row">
+                        <input
+                          inputMode="numeric"
+                          required
+                          minLength={esFactura ? 11 : 8}
+                          maxLength={esFactura ? 11 : 8}
+                          value={form.customer_doc_number}
+                          onChange={(e) =>
+                            setForm({
+                              ...form,
+                              customer_doc_number: soloNumeros(e.target.value, esFactura ? 11 : 8),
+                            })
+                          }
+                          placeholder={esFactura ? 'Ej. 20131312955' : '8 dígitos de tu DNI'}
+                          disabled={Boolean(reserva)}
+                        />
+                        <button
+                          type="button"
+                          className="btn btn-secundario btn-chico"
+                          disabled={
+                            Boolean(reserva) ||
+                            docLookup.status === 'loading' ||
+                            form.customer_doc_number.length !== (esFactura ? 11 : 8)
+                          }
+                          onClick={() => void consultarDocumento(esFactura ? '6' : '1', form.customer_doc_number, 'main')}
+                        >
+                          {docLookup.status === 'loading' ? '...' : 'Buscar'}
+                        </button>
+                      </div>
+                      {docLookup.msg ? (
+                        <small className={`doc-lookup-msg ${docLookup.status}`}>{docLookup.msg}</small>
+                      ) : (
+                        <small>
+                          {esFactura
+                            ? 'Al ingresar los 11 dígitos consultaremos SUNAT automáticamente.'
+                            : 'Al ingresar los 8 dígitos completaremos tus nombres desde RENIEC.'}
+                        </small>
+                      )}
+                    </label>
+                  ) : null}
+
                   <label className="campo">
-                    <span>Nombres completos *</span>
+                    <span>{esFactura ? 'Razón social *' : 'Nombres completos *'}</span>
                     <input
                       required
                       minLength={2}
                       value={form.customer_name}
-                      onChange={(e) => setForm({ ...form, customer_name: soloLetras(e.target.value) })}
-                      placeholder="Ej. María Pérez Torres"
+                      onChange={(e) =>
+                        setForm({
+                          ...form,
+                          customer_name: esFactura ? soloRazonSocial(e.target.value) : soloLetras(e.target.value),
+                        })
+                      }
+                      placeholder={esFactura ? 'Ej. VETERINARIA PACIFICO S.A.C.' : 'Ej. María Pérez Torres'}
                       disabled={Boolean(reserva)}
                     />
                   </label>
+
+                  {esFactura && (
+                    <label className="campo campo-full">
+                      <span>Dirección fiscal (SUNAT)</span>
+                      <input
+                        maxLength={300}
+                        value={form.customer_address}
+                        onChange={(e) => setForm({ ...form, customer_address: soloAlfanum(e.target.value) })}
+                        placeholder="Se completa con tu RUC o ingrésala manualmente"
+                        disabled={Boolean(reserva)}
+                      />
+                    </label>
+                  )}
+
                   <label className="campo">
                     <span>Correo electrónico *</span>
                     <input
@@ -528,20 +754,40 @@ export function Component() {
                       disabled={Boolean(reserva)}
                     />
                   </label>
-                  <label className="campo">
-                    <span>{esPack ? 'DNI *' : 'DNI (opcional)'}</span>
-                    <input
-                      inputMode="numeric"
-                      required={esPack}
-                      minLength={esPack ? 8 : undefined}
-                      maxLength={8}
-                      value={form.customer_doc_number}
-                      onChange={(e) => setForm({ ...form, customer_doc_number: soloNumeros(e.target.value, 8) })}
-                      placeholder="8 dígitos de tu DNI"
-                      disabled={Boolean(reserva)}
-                    />
-                    {esPack && <small>Con tu DNI vincularemos este pack con tu mascota en clínica.</small>}
-                  </label>
+
+                  {!facturacionWeb && (
+                    <label className="campo">
+                      <span>{esPack ? 'DNI *' : 'DNI (opcional)'}</span>
+                      <input
+                        inputMode="numeric"
+                        required={esPack}
+                        minLength={esPack ? 8 : undefined}
+                        maxLength={8}
+                        value={form.customer_doc_number}
+                        onChange={(e) => setForm({ ...form, customer_doc_number: soloNumeros(e.target.value, 8) })}
+                        placeholder="8 dígitos de tu DNI"
+                        disabled={Boolean(reserva)}
+                      />
+                      {esPack && <small>Con tu DNI vincularemos este pack con tu mascota en clínica.</small>}
+                    </label>
+                  )}
+
+                  {esPack && esFactura && (
+                    <label className="campo">
+                      <span>DNI del dueño de la mascota *</span>
+                      <input
+                        inputMode="numeric"
+                        required
+                        minLength={8}
+                        maxLength={8}
+                        value={form.pet_owner_dni}
+                        onChange={(e) => setForm({ ...form, pet_owner_dni: soloNumeros(e.target.value, 8) })}
+                        placeholder="8 dígitos de tu DNI"
+                        disabled={Boolean(reserva)}
+                      />
+                      <small>Lo usamos para vincular este pack a la ficha de tu mascota.</small>
+                    </label>
+                  )}
                 </div>
 
                 {esPack ? (

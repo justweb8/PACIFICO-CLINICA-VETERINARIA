@@ -2626,6 +2626,54 @@ textarea {
   border-radius: 18px;
   background: var(--crema);
 }
+.checkout-comprobante-sel {
+  margin-bottom: 14px;
+}
+.checkout-comprobante-lbl {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--marino-osc);
+}
+.campo-doc-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.campo-doc-row input {
+  flex: 1;
+  min-width: 0;
+}
+.doc-lookup-msg.ok {
+  color: #047857;
+  font-weight: 600;
+}
+.doc-lookup-msg.warn {
+  color: #b45309;
+}
+.pedido-comprobante-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 16px;
+  margin-bottom: 16px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  border: 1.5px solid #bfe6e2;
+  background: #f0fbf9;
+}
+.pedido-comp-tipo {
+  display: block;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--marino-osc);
+}
+.pedido-comprobante-box .nota {
+  margin: 4px 0 0;
+}
 .pedido-buscar-wrap {
   max-width: 720px;
   margin-inline: auto;
