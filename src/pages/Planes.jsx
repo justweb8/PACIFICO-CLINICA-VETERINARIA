@@ -109,7 +109,11 @@ export function Component() {
                             </li>
                           )}
                         </ul>
-                        <Link to={`/checkout?pack=${encodeURIComponent(p.id)}`} className={`btn ${p.featured ? 'btn-primario' : 'btn-secundario'} btn-ancho`}>
+                        <Link
+                          to={`/checkout?pack=${encodeURIComponent(p.id)}`}
+                          className={`btn ${p.featured ? 'btn-primario' : 'btn-secundario'} btn-ancho`}
+                          style={{ position: 'relative', zIndex: 2, transform: 'translateZ(1px)' }}
+                        >
                           <span>Comprar pack · {precio(p.price)}</span>
                           <Icon name="arrow" size={16} />
                         </Link>

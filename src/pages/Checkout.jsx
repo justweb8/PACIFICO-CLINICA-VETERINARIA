@@ -37,7 +37,11 @@ const soloAlfanum = (v) => v.replace(/[^A-Za-zÁÉÍÓÚáéíóúÑñÜü0-9\s.
 export function Component() {
   const nav = useNavigate()
   const [params] = useSearchParams()
-  const packId = params.get('pack') || ''
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+  const packId = mounted ? params.get('pack') || '' : ''
   const esPack = Boolean(packId)
   const { items, faltantes, quitarFaltante, vaciar } = useCarrito()
   const { precio, productos, packs, packsActivos, cargandoPacks, clinica, waLink, sedes, sedeSlug, sedeActiva, multiSede, cambiarSede } = useContenido()
