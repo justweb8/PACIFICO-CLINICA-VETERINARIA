@@ -15,10 +15,9 @@ export const LIBRO_ACTIVO = false
 // true:  vuelve a mostrar la sección Ofertas.
 export const OFERTAS_ACTIVO = false
 
-// Conexión opcional con la tienda de KoraVet (/api/catalogo en Cloudflare Pages).
-// false: usa los productos escritos en src/contenido.json.
-// true:  lee en vivo los productos, precios, descuentos web y stock desde KoraVet.
-export const TIENDA_DEL_SISTEMA = false
-export const TIENDA_CODIGO = ''
+// Conexión temporal a la clínica DEMO (justweb8-gmail-com-5018) en .pages.dev para pruebas de compras/pagos.
+// Antes de pasar a producción con dominio propio, cambiar a el código real de Clínica Pacífico.
+export const TIENDA_DEL_SISTEMA = true
+export const TIENDA_CODIGO = 'justweb8-gmail-com-5018'
 export const SISTEMA_URL = 'https://jzizoibjocxuxxascdjt.supabase.co'
 export const SISTEMA_CLAVE = 'sb_publishable_mbK-2DSon6Zd0Nk_rtEf9w_QQhB2QHu'
