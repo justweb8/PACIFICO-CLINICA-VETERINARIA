@@ -18,6 +18,7 @@ if (typeof window !== 'undefined') {
 
 const enlaces = [
   ['/servicios', 'Servicios'],
+  ['/agendar', 'Agendar cita'],
   ...(OFERTAS_ACTIVO ? [['/ofertas', 'Ofertas']] : []),
   ['/planes', 'Planes'],
   ['/tienda', 'Tienda'],
@@ -61,9 +62,6 @@ function Navegacion() {
               {txt}
             </NavLink>
           ))}
-          <Link to="/agendar" className="btn btn-primario enlaces-cta">
-            <span>Agendar cita</span>
-          </Link>
         </nav>
         <div className="nav-der">
           <a className="pastilla-urgencias" href={tel(clinica.telefonoUrgencias)}>
