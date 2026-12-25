@@ -415,7 +415,16 @@ textarea {
   display: none;
 }
 
-@media (max-width: 1160px) {
+@media (max-width: 1180px) {
+  .enlaces {
+    gap: 2px;
+  }
+  .enlaces a {
+    padding: 7px 8px;
+    font-size: 14.5px;
+  }
+}
+@media (max-width: 1020px) {
   .hamburguesa {
     display: grid;
   }
