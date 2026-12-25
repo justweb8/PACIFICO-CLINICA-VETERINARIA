@@ -137,16 +137,24 @@ export async function downloadComprobantePdf(order, clinica = {}) {
   writePair(`${docKind}:`, docNum || '—', left + 350, custY + 20, 120)
   writePair('Dirección:', custAddr, left + 12, custY + 38, 255)
   writePair('Fecha:', fmtDatePe(inv?.emitted_at || order?.paid_at || order?.created_at), left + 350, custY + 38, 120)
-  writePair('Pedido web:', order?.order_code || '—', left + 12, custY + 56, 255)
+  writePair(order?.order_kind === 'booking' ? 'Código cita:' : 'Pedido web:', order?.order_code || '—', left + 12, custY + 56, 255)
   writePair('Moneda:', 'Soles (PEN)', left + 350, custY + 56, 120)
 
-  // Detalle de ítems + delivery si aplica
+  // Detalle de ítems + delivery / saldo de cita si aplica
   const rows = (order?.items || []).map((it) => [
     String(it.quantity),
     it.item_name + (Number(it.discount_percent) > 0 ? ` (-${Number(it.discount_percent)}% web)` : ''),
     fmtMoney(it.unit_price),
     fmtMoney(it.line_total),
   ])
+  if (order?.order_kind === 'booking' && order?.booking_start_at) {
+    rows.push([
+      '1',
+      `Cita: ${fmtDatePe(order.booking_start_at)}${order.pet_name ? ` · Mascota: ${order.pet_name}` : ''}`,
+      '—',
+      'Confirmada',
+    ])
+  }
   if (Number(order?.delivery_fee) > 0) {
     rows.push(['1', `Servicio de delivery (${order.delivery_zone || order.delivery_city || 'Jaén'})`, fmtMoney(order.delivery_fee), fmtMoney(order.delivery_fee)])
   }
@@ -193,7 +201,10 @@ export async function downloadComprobantePdf(order, clinica = {}) {
     if (totUnaff > 0) writeTot('Op. Inafecta:', fmtMoney(totUnaff))
     writeTot('IGV (18%):', fmtMoney(totTax))
   }
-  writeTot('TOTAL A PAGAR:', fmtMoney(totTotal), true)
+  writeTot(order?.order_kind === 'booking' && Number(order?.booking_balance_due || 0) > 0 ? 'ADELANTO PAGADO:' : 'TOTAL A PAGAR:', fmtMoney(totTotal), true)
+  if (order?.order_kind === 'booking' && Number(order?.booking_balance_due || 0) > 0) {
+    writeTot('Saldo en clínica:', fmtMoney(order.booking_balance_due))
+  }
 
   // QR + constancia electrónica a la izquierda
   const qrPayload = isElec

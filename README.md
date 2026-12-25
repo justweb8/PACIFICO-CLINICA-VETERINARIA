@@ -40,7 +40,11 @@ Sitio web oficial y tienda online de **Clínica Veterinaria Pacífico** en Jaén
    - Activado de forma opcional desde KoraVet (*Configuración › Tienda web y pasarelas de pago*).
    - **Boleta (`03`):** al digitar 8 dígitos de DNI autocompleta nombres desde RENIEC.
    - **Factura (`01`):** al digitar 11 dígitos de RUC autocompleta razón social y dirección fiscal desde SUNAT (y en Packs pide además el DNI del dueño para vincular la mascota).
-   - Descarga de **Boleta / Factura / Comprobante en PDF** (`src/lib/comprobantePdf.js`) directo tras pagar y en **Sigue tu pedido** (`/pedido`) buscando por código (`PED-XXXXXX` / `PACK-XXXXXX`) + celular, DNI o RUC, con QR de recojo y constancia/foto de entrega.
+   - Descarga de **Boleta / Factura / Comprobante en PDF** (`src/lib/comprobantePdf.js`) directo tras pagar y en **Sigue tu pedido** (`/pedido`) buscando por código (`PED-XXXXXX` / `PACK-XXXXXX` / `CITA-XXXXXX`) + celular, DNI o RUC, con QR y constancia/foto de entrega.
+5. **Reserva de citas online sin cruces + adelanto configurable (`/agendar`):**
+   - Conectado en vivo con *VetClick › Catálogo agendable* de KoraVet (`/api/tienda/citas-config`, `/api/tienda/citas-horarios`, `/api/tienda/reservar-cita`): muestra los servicios activos (**Consulta**, **Baño**, etc.), precio configurable por el dueño en KoraVet (incluso por tamaño/pelo) y modo de cobro (**Adelanto fijo ej. S/ 20**, **Pago 100%** o **Sin cobro online**).
+   - Consulta horarios realmente libres bloqueando cruces contra citas existentes en **Agenda**, reservas del PWA/portal y separaciones temporales de 10 minutos (`booking_slot_holds`).
+   - Tras pagar el adelanto en **Culqi / Izipay**, crea automáticamente la cita confirmada en **Agenda**, registra el anticipo/crédito a favor del cliente en **Ventas › Anticipos** (aplicable luego al saldo restante en clínica) y genera código **`CITA-XXXXXX`** con QR y comprobante PDF en `/pedido`.
 
 ---
 

@@ -68,7 +68,15 @@ export async function sendOrderEmail(env, requestUrl, runtime, order) {
   const trackUrl = trackUrlFor(requestUrl, order)
   const pdfUrl = `${trackUrl}&pdf=1`
   const isPack = order.order_kind === 'pack'
-  const isDelivery = !isPack && order.delivery_type === 'delivery'
+  const isBooking = order.order_kind === 'booking'
+  const isDelivery = !isPack && !isBooking && order.delivery_type === 'delivery'
+  const bookingFecha = isBooking && order.booking_start_at
+    ? new Date(order.booking_start_at).toLocaleString('es-PE', {
+        timeZone: 'America/Lima',
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      })
+    : ''
   const inv = order.invoice
   const invDocType = inv?.document_type || order.requested_doc_type || '00'
   const invTitle =
@@ -103,15 +111,26 @@ export async function sendOrderEmail(env, requestUrl, runtime, order) {
 
   const html = `
   <div style="font-family:system-ui,Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#1e293b">
-    <h2 style="margin:0 0 8px;color:#0d7377">¡${isPack ? 'Pack confirmado' : 'Pedido confirmado'}! · ${order.order_code}</h2>
-    <p style="margin:0 0 16px;color:#475569">Hola <strong>${order.customer_name}</strong>, recibimos tu pago en <strong>${runtime.clinic_name || 'Clínica Veterinaria'}</strong>.</p>
+    <h2 style="margin:0 0 8px;color:#0d7377">¡${isPack ? 'Pack confirmado' : isBooking ? 'Cita confirmada' : 'Pedido confirmado'}! · ${order.order_code}</h2>
+    <p style="margin:0 0 16px;color:#475569">Hola <strong>${order.customer_name}</strong>, ${Number(order.total) > 0 ? 'recibimos tu pago' : 'registramos tu reserva'} en <strong>${runtime.clinic_name || 'Clínica Veterinaria'}</strong>.</p>
     <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:12px 16px;margin-bottom:16px">
-      <strong style="color:#065f46">PAGADO ONLINE · S/ ${Number(order.total).toFixed(2)}</strong>
-      <div style="font-size:13px;color:#047857;margin-top:4px">${order.payment_method_label || 'Pago online'}</div>
+      <strong style="color:#065f46">${
+        isBooking && Number(order.booking_balance_due || 0) > 0
+          ? `ADELANTO PAGADO · S/ ${Number(order.total).toFixed(2)} (Saldo en clínica: S/ ${Number(order.booking_balance_due).toFixed(2)})`
+          : `PAGADO ONLINE · S/ ${Number(order.total).toFixed(2)}`
+      }</strong>
+      <div style="font-size:13px;color:#047857;margin-top:4px">${order.payment_method_label || 'Reserva confirmada'}</div>
     </div>
     ${invoiceHtml}
     ${
-      isPack
+      isBooking
+        ? `<div style="margin:0 0 16px;padding:12px 16px;background:#f0f9ff;border-radius:10px;border:1px solid #bae6fd">
+             <p style="margin:0 0 6px"><strong>Servicio:</strong> ${order.booking_type_name || 'Cita veterinaria'}</p>
+             <p style="margin:0 0 6px"><strong>Fecha y hora:</strong> ${bookingFecha}</p>
+             <p style="margin:0 0 6px"><strong>Mascota:</strong> ${order.pet_name || 'Mascota'}${order.pet_species_name ? ` (${order.pet_species_name})` : ''}</p>
+             <p style="margin:0"><strong>Sede:</strong> ${order.subsidiary_name || ''}${order.pickup_address ? ` (${order.pickup_address})` : ''}</p>
+           </div>`
+        : isPack
         ? `<p style="margin:0 0 8px"><strong>Mascota indicada:</strong> ${order.pet_name || 'Por asignar'}${order.pet_species_name ? ` (${order.pet_species_name})` : ''}</p>
            <p style="margin:0 0 16px;padding:12px;background:#f8fafc;border-radius:10px;border:1px dashed #94a3b8">${
              order.linked_pet_name
@@ -133,7 +152,7 @@ export async function sendOrderEmail(env, requestUrl, runtime, order) {
     <table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:14px">${itemsHtml}</table>
     <p style="margin:20px 0">
       <a href="${trackUrl}" style="display:inline-block;background:#0d9488;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:999px;margin-right:8px;margin-bottom:8px">
-        ${isPack ? 'Ver estado y QR de mi pack' : isDelivery ? 'Rastrear mi pedido en vivo' : 'Ver mi código QR de recojo'}
+        ${isBooking ? 'Ver mi cita y código QR' : isPack ? 'Ver estado y QR de mi pack' : isDelivery ? 'Rastrear mi pedido en vivo' : 'Ver mi código QR de recojo'}
       </a>
       <a href="${pdfUrl}" style="display:inline-block;background:#0f172a;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:999px;margin-bottom:8px">
         ${invBtn}
@@ -153,7 +172,7 @@ export async function sendOrderEmail(env, requestUrl, runtime, order) {
       from: `${fromName} <${fromAddr}>`,
       to: [order.customer_email],
       reply_to: runtime.email_reply_to || undefined,
-      subject: `${isPack ? 'Confirmación de pack' : 'Confirmación de pedido'} ${order.order_code} · ${runtime.clinic_name || 'Clínica Veterinaria'}`,
+      subject: `${isBooking ? 'Confirmación de cita' : isPack ? 'Confirmación de pack' : 'Confirmación de pedido'} ${order.order_code} · ${runtime.clinic_name || 'Clínica Veterinaria'}`,
       html,
     }),
   })
@@ -202,7 +221,7 @@ export async function initGatewaySession(env, order, sedeSlug) {
         body: JSON.stringify({
           amount: Math.round(Number(order.total) * 100),
           currency_code: order.currency || 'PEN',
-          description: `${order.order_kind === 'pack' ? 'Pack' : 'Pedido'} ${order.order_code}`.slice(0, 80),
+          description: `${order.order_kind === 'booking' ? 'Cita' : order.order_kind === 'pack' ? 'Pack' : 'Pedido'} ${order.order_code}`.slice(0, 80),
           order_number: `${order.order_code}-${Date.now().toString(36).slice(-4)}`,
           client_details: {
             first_name: firstName,

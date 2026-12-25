@@ -3,37 +3,20 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { TIENDA_DEL_SISTEMA } from '../ajustes'
 import { useCarrito } from '../components/Carrito'
 import Icon from '../components/Icon'
+import PagoModal from '../components/PagoModal'
 import Seo from '../components/Seo'
 import { CabeceraPagina } from '../components/ui'
 import { useContenido } from '../contenido'
-
-function loadScript(src, attrs = {}) {
-  return new Promise((resolve, reject) => {
-    const existing = document.querySelector(`script[src="${src}"]`)
-    if (existing) return resolve(existing)
-    const s = document.createElement('script')
-    s.src = src
-    s.async = true
-    for (const [k, v] of Object.entries(attrs)) s.setAttribute(k, v)
-    s.onload = () => resolve(s)
-    s.onerror = () => reject(new Error(`No se pudo cargar ${src}`))
-    document.head.appendChild(s)
-  })
-}
-
-function loadCss(href) {
-  if (document.querySelector(`link[href="${href}"]`)) return
-  const l = document.createElement('link')
-  l.rel = 'stylesheet'
-  l.href = href
-  document.head.appendChild(l)
-}
-
-const soloLetras = (v) => v.replace(/[^A-Za-zÁÉÍÓÚáéíóúÑñÜü\s]/g, '')
-const soloRazonSocial = (v) => v.replace(/[^A-Za-zÁÉÍÓÚáéíóúÑñÜü0-9\s.,&\-/()]/g, '')
-const soloCorreo = (v) => v.replace(/[^A-Za-z0-9@._+-]/g, '')
-const soloNumeros = (v, max = 12) => v.replace(/\D/g, '').slice(0, max)
-const soloAlfanum = (v) => v.replace(/[^A-Za-zÁÉÍÓÚáéíóúÑñÜü0-9\s.,#\-/°()?!:;]/g, '')
+import {
+  cobrarCulqiConReserva,
+  formatoMinutero,
+  montarFormularioIzipay,
+  soloAlfanum,
+  soloCorreo,
+  soloLetras,
+  soloNumeros,
+  soloRazonSocial,
+} from '../lib/checkoutUtils'
 
 export function Component() {
   const nav = useNavigate()
@@ -250,13 +233,6 @@ export function Component() {
     return () => clearInterval(timer)
   }, [reserva?.order?.id, reserva?.order?.reserved_until, cfg?.reserve_minutes, sedeSlug])
 
-  function formatoMinutero(secs) {
-    const s = Math.max(0, Number(secs) || 0)
-    const mm = String(Math.floor(s / 60)).padStart(2, '0')
-    const ss = String(s % 60).padStart(2, '0')
-    return `${mm}:${ss}`
-  }
-
   useEffect(() => {
     if (!pagoPaso) return
     const bloquearSalida = (ev) => {
@@ -284,69 +260,14 @@ export function Component() {
 
   async function pagarTarjetaCulqi(e) {
     e.preventDefault()
-    if (pagandoRef.current) return
-    if (!reserva?.order?.id || !reserva?.publicKey) return
-    const num = tarjeta.numero.replace(/\D/g, '')
-    const cvv = tarjeta.cvv.replace(/\D/g, '')
-    const mes = tarjeta.mes.replace(/\D/g, '').padStart(2, '0')
-    let anio = tarjeta.anio.replace(/\D/g, '')
-    if (anio.length === 2) anio = `20${anio}`
-
-    if (num.length < 13 || num.length > 16) return setErr('Ingresa un número de tarjeta válido (13 a 16 dígitos).')
-    if (!/^(0[1-9]|1[0-2])$/.test(mes) || anio.length !== 4) return setErr('Ingresa mes (MM) y año (AAAA) válidos.')
-    if (cvv.length < 3 || cvv.length > 4) return setErr('Ingresa el código CVV (3 o 4 dígitos).')
-
+    if (pagandoRef.current || !reserva?.order?.id || !reserva?.publicKey) return
     pagandoRef.current = true
     setBusy(true)
     setErr('')
     setPagoPaso('procesando')
     try {
-      let tokenId = null
-      try {
-        const tokRes = await fetch('https://secure.culqi.com/v2/tokens', {
-          method: 'POST',
-          headers: {
-            'content-type': 'application/json',
-            authorization: `Bearer ${reserva.publicKey}`,
-          },
-          body: JSON.stringify({
-            card_number: num,
-            cvv,
-            expiration_month: mes,
-            expiration_year: anio,
-            email: form.customer_email.trim(),
-          }),
-        })
-        const tokJson = await tokRes.json().catch(() => null)
-        if (!tokRes.ok || !tokJson?.id) {
-          throw new Error(tokJson?.user_message || tokJson?.merchant_message || 'Culqi no aceptó los datos de la tarjeta.')
-        }
-        tokenId = tokJson.id
-      } catch (directErr) {
-        // Si el navegador bloquea CORS en local, enviamos los datos al proxy /api/tienda/pagar-culqi solo si hace falta
-        if (directErr instanceof TypeError) {
-          tokenId = null
-        } else {
-          throw directErr
-        }
-      }
-
-      const r = await fetch('/api/tienda/pagar-culqi', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          orderId: reserva.order.id,
-          orderCode: reserva.order.order_code,
-          trackToken: reserva.order.track_token,
-          tokenId,
-          card: tokenId ? undefined : { card_number: num, cvv, expiration_month: mes, expiration_year: anio },
-          email: form.customer_email.trim(),
-          sedeSlug: sedeSlug || undefined,
-        }),
-      })
-      const d = await r.json()
-      if (!r.ok || !d.ok) throw new Error(d?.error || 'El pago fue rechazado por Culqi.')
-      await finalizarConModal(d.order)
+      const ord = await cobrarCulqiConReserva({ reserva, tarjeta, email: form.customer_email, sedeSlug })
+      await finalizarConModal(ord)
     } catch (ex) {
       pagandoRef.current = false
       setPagoPaso(null)
@@ -357,45 +278,21 @@ export function Component() {
   }
 
   async function iniciarIzipay(resData) {
-    loadCss('https://static.micuentaweb.pe/static/js/krypton-client/V4.0/ext/classic.css')
-    await loadScript('https://static.micuentaweb.pe/static/js/krypton-client/V4.0/stable/kr-payment-form.min.js', {
-      'kr-public-key': resData.publicKey,
-      'kr-language': 'es-Es',
-    })
-    await loadScript('https://static.micuentaweb.pe/static/js/krypton-client/V4.0/ext/classic.js')
-    const KR = window.KR
-    if (!KR) throw new Error('El formulario de Izipay no cargó.')
-    await KR.setFormToken(resData.formToken)
-    KR.onSubmit(async (paymentData) => {
-      if (pagandoRef.current) return false
-      pagandoRef.current = true
-      setBusy(true)
-      setErr('')
-      setPagoPaso('procesando')
-      try {
-        const r = await fetch('/api/tienda/pagar-izipay', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({
-            orderId: resData.order.id,
-            orderCode: resData.order.order_code,
-            trackToken: resData.order.track_token,
-            rawClientAnswer: paymentData.rawClientAnswer,
-            krHash: paymentData.hash,
-            sedeSlug: sedeSlug || undefined,
-          }),
-        })
-        const d = await r.json()
-        if (!r.ok || !d.ok) throw new Error(d?.error || 'No se pudo aprobar el pago Izipay.')
-        await finalizarConModal(d.order)
-      } catch (e) {
-        pagandoRef.current = false
+    await montarFormularioIzipay({
+      resData,
+      sedeSlug,
+      pagandoRef,
+      onStart: () => {
+        setBusy(true)
+        setErr('')
+        setPagoPaso('procesando')
+      },
+      onSuccess: finalizarConModal,
+      onError: (e) => {
         setPagoPaso(null)
         setErr(e.message)
-      } finally {
-        setBusy(false)
-      }
-      return false
+      },
+      onFinally: () => setBusy(false),
     })
   }
 
@@ -1087,43 +984,7 @@ export function Component() {
         </div>
       </section>
 
-      {pagoPaso && (
-        <div className="pago-modal-velo" role="dialog" aria-modal="true" aria-labelledby="pago-modal-titulo">
-          <div className="pago-modal">
-            <div className={`pago-modal-icono ${pagoPaso === 'completado' ? 'ok' : ''}`} aria-hidden="true">
-              {pagoPaso === 'completado' ? <Icon name="check" size={30} /> : <span className="pago-spinner" />}
-            </div>
-            <h2 id="pago-modal-titulo">
-              {pagoPaso === 'procesando'
-                ? 'Procesando el pago...'
-                : pagoPaso === 'confirmado'
-                  ? 'Pago confirmado'
-                  : 'Pago realizado correctamente'}
-            </h2>
-            <ol className="pago-pasos">
-              {[
-                { key: 'procesando', label: 'Procesando el pago' },
-                { key: 'confirmado', label: 'Pago confirmado' },
-                { key: 'completado', label: 'Pago realizado correctamente' },
-              ].map((paso, idx) => {
-                const pasoIdx = pagoPaso === 'procesando' ? 0 : pagoPaso === 'confirmado' ? 1 : 2
-                const estado = idx < pasoIdx || pagoPaso === 'completado' ? 'ok' : idx === pasoIdx ? 'on' : ''
-                return (
-                  <li key={paso.key} className={estado}>
-                    <span className="pago-paso-dot">
-                      {estado === 'ok' ? <Icon name="check" size={14} /> : idx + 1}
-                    </span>
-                    <span>{paso.label}</span>
-                  </li>
-                )
-              })}
-            </ol>
-            <p className="pago-modal-aviso">
-              No recargues ni actualices la página. Estamos procesando tu pago de forma segura.
-            </p>
-          </div>
-        </div>
-      )}
+      <PagoModal pagoPaso={pagoPaso} />
     </>
   )
 }

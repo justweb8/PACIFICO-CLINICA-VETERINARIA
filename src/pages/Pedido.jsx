@@ -26,6 +26,11 @@ const PASOS_PACK = [
   { key: 'delivered', label: 'Vinculado a mascota' },
 ]
 
+const PASOS_CITA = [
+  { key: 'paid', label: 'Cita confirmada' },
+  { key: 'delivered', label: 'Atendida en clínica' },
+]
+
 const CLAVE_ULTIMO = 'vetcan-ultimo-pedido'
 
 function leerUltimoPedido() {
@@ -150,7 +155,8 @@ export function Component() {
   }
 
   const esPack = order?.order_kind === 'pack'
-  const pasos = esPack ? PASOS_PACK : order?.delivery_type === 'delivery' ? PASOS_DELIVERY : PASOS_RECOJO
+  const esCita = order?.order_kind === 'booking'
+  const pasos = esCita ? PASOS_CITA : esPack ? PASOS_PACK : order?.delivery_type === 'delivery' ? PASOS_DELIVERY : PASOS_RECOJO
   const pasoActual = order ? (esPack && ['auto_linked', 'manual_linked'].includes(order.link_status) ? 1 : indicePaso(order.status, pasos)) : 0
 
   return (
@@ -184,16 +190,16 @@ export function Component() {
               )}
 
               <form className="checkout-card pedido-buscar" onSubmit={buscar}>
-                <h2>Consulta tu pedido</h2>
-                <p className="nota">Ingresa el código de tu compra (ej. <strong>PED-7K4M9Q</strong> o <strong>PACK-7K4M9Q</strong>) y el celular, DNI o RUC con el que compraste.</p>
+                <h2>Consulta tu pedido o cita</h2>
+                <p className="nota">Ingresa tu código (ej. <strong>PED-7K4M9Q</strong>, <strong>PACK-7K4M9Q</strong> o <strong>CITA-7K4M9Q</strong>) y el celular, DNI o RUC con el que reservaste.</p>
                 <div className="campo-grid">
                   <label className="campo">
-                    <span>Código de pedido o pack *</span>
+                    <span>Código de pedido, pack o cita *</span>
                     <input
                       required
                       value={codigoIn}
                       onChange={(e) => setCodigoIn(e.target.value.toUpperCase())}
-                      placeholder="Ej. PED-7K4M9Q o PACK-7K4M9Q"
+                      placeholder="Ej. PED-7K4M9Q o CITA-7K4M9Q"
                     />
                   </label>
                   <label className="campo">
@@ -220,7 +226,13 @@ export function Component() {
                 <div className="pedido-head">
                   <div>
                     <span className="pedido-pagado">
-                      {order.payment_status === 'paid' ? `PAGADO · ${precio(order.total)}` : 'Pendiente de pago'}
+                      {order.payment_status === 'paid'
+                        ? esCita && Number(order.booking_balance_due || 0) > 0
+                          ? `ADELANTO PAGADO · ${precio(order.total)}`
+                          : Number(order.total) <= 0
+                            ? 'RESERVA CONFIRMADA'
+                            : `PAGADO · ${precio(order.total)}`
+                        : 'Pendiente de pago'}
                     </span>
                     <h2>{order.order_code}</h2>
                     {order.payment_method_label && <small>{order.payment_method_label}</small>}
@@ -265,7 +277,7 @@ export function Component() {
                   </div>
                 )}
 
-                {!esPack && order.status === 'delivered' && (
+                {!esPack && !esCita && order.status === 'delivered' && (
                   <div className="pedido-evidencia">
                     <div>
                       <h3>Pedido entregado / recepcionado</h3>
@@ -285,6 +297,38 @@ export function Component() {
                   </div>
                 )}
 
+                {esCita && order.status === 'delivered' && (
+                  <div className="pedido-evidencia">
+                    <div>
+                      <h3>Cita atendida en clínica</h3>
+                      {order.booking_start_at && (
+                        <p><strong>Horario reservado:</strong> {formatoFechaPeru(order.booking_start_at)}</p>
+                      )}
+                      {order.subsidiary_name && (
+                        <p><strong>Sede:</strong> {order.subsidiary_name}</p>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {esCita && order.payment_status === 'paid' && order.status !== 'delivered' && (
+                  <div className="pedido-qr-box">
+                    {qrSrc && <img src={qrSrc} alt={`QR cita ${order.order_code}`} />}
+                    <div>
+                      <h3>Tu cita ya está separada en agenda</h3>
+                      <p><strong>Servicio:</strong> {order.booking_type_name || 'Cita veterinaria'}</p>
+                      {order.booking_start_at && (
+                        <p><strong>Fecha y hora:</strong> {formatoFechaPeru(order.booking_start_at)}</p>
+                      )}
+                      <p><strong>Mascota:</strong> {order.pet_name || 'Mascota'}{order.pet_species_name ? ` (${order.pet_species_name})` : ''}</p>
+                      {Number(order.booking_balance_due || 0) > 0 && (
+                        <p><strong>Saldo a completar en clínica:</strong> {precio(order.booking_balance_due)}</p>
+                      )}
+                      <p><strong>Sede:</strong> {order.pickup_address || clinica.direccion}</p>
+                    </div>
+                  </div>
+                )}
+
                 {esPack && order.payment_status === 'paid' && order.status !== 'delivered' && (
                   <div className="pedido-qr-box">
                     {qrSrc && <img src={qrSrc} alt={`QR pack ${order.order_code}`} />}
@@ -296,7 +340,7 @@ export function Component() {
                   </div>
                 )}
 
-                {!esPack && order.delivery_type === 'pickup' && order.payment_status === 'paid' && order.status !== 'delivered' && (
+                {!esPack && !esCita && order.delivery_type === 'pickup' && order.payment_status === 'paid' && order.status !== 'delivered' && (
                   <div className="pedido-qr-box">
                     {qrSrc && <img src={qrSrc} alt={`QR pedido ${order.order_code}`} />}
                     <div>
@@ -337,7 +381,7 @@ export function Component() {
                   </div>
                 )}
 
-                {!esPack && order.delivery_type === 'delivery' && (
+                {!esPack && !esCita && order.delivery_type === 'delivery' && (
                   <div className="pedido-delivery-box">
                     <h3>Delivery en {order.delivery_city || 'Jaén'}</h3>
                     <p><strong>Zona:</strong> {order.delivery_zone}</p>
@@ -350,7 +394,7 @@ export function Component() {
               </div>
 
               <aside className="resumen-box">
-                <h2>{esPack ? 'Detalle del pack' : 'Detalle de compra'}</h2>
+                <h2>{esCita ? 'Detalle de la cita' : esPack ? 'Detalle del pack' : 'Detalle de compra'}</h2>
                 <p className="nota"><strong>Comprador:</strong> {order.customer_name}</p>
                 {order.customer_doc_number && (
                   <p className="nota">
@@ -364,8 +408,11 @@ export function Component() {
                 {order.pet_owner_dni && order.pet_owner_dni !== order.customer_doc_number && (
                   <p className="nota"><strong>DNI del tutor:</strong> {order.pet_owner_dni}</p>
                 )}
-                {esPack && order.pet_name && (
+                {(esPack || esCita) && order.pet_name && (
                   <p className="nota"><strong>Mascota indicada:</strong> {order.pet_name}{order.pet_species_name ? ` (${order.pet_species_name})` : ''}</p>
+                )}
+                {esCita && order.booking_start_at && (
+                  <p className="nota"><strong>Horario de cita:</strong> {formatoFechaPeru(order.booking_start_at)}</p>
                 )}
                 {order.notes && (
                   <p className="nota"><strong>Detalle indicado:</strong> {order.notes}</p>
@@ -378,6 +425,12 @@ export function Component() {
                     </li>
                   ))}
                 </ul>
+                {esCita && Number(order.booking_service_price || 0) > 0 && (
+                  <div className="resumen-linea">
+                    <span>Precio total del servicio</span>
+                    <span>{precio(order.booking_service_price)}</span>
+                  </div>
+                )}
                 {Number(order.delivery_fee) > 0 && (
                   <div className="resumen-linea">
                     <span>Delivery ({order.delivery_zone})</span>
@@ -385,9 +438,15 @@ export function Component() {
                   </div>
                 )}
                 <div className="resumen-total">
-                  <span>Total pagado</span>
+                  <span>{esCita && Number(order.booking_balance_due || 0) > 0 ? 'Adelanto pagado' : 'Total pagado'}</span>
                   <strong>{precio(order.total)}</strong>
                 </div>
+                {esCita && Number(order.booking_balance_due || 0) > 0 && (
+                  <div className="resumen-linea" style={{ marginBottom: 12 }}>
+                    <strong>Saldo a pagar en clínica</strong>
+                    <strong>{precio(order.booking_balance_due)}</strong>
+                  </div>
+                )}
                 {order.payment_status === 'paid' && (
                   <button
                     type="button"
