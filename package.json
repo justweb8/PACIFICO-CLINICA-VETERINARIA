@@ -7,6 +7,7 @@
     "dev": "vite-react-ssg dev",
     "build": "node scripts/traer-contenido.mjs && vite-react-ssg build && node scripts/sitemap.mjs",
     "preview": "vite preview --port 4173",
+    "test": "node --test tests/*.test.mjs",
     "panel:db": "wrangler d1 execute vetcan --local --file=schema.sql",
     "panel": "npm run build && wrangler pages dev --port 8788"
   },
