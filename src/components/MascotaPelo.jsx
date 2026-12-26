@@ -161,8 +161,8 @@ function SecadoraSVG() {
           <stop offset="1" stopColor="#c4d0d0" />
         </linearGradient>
         <linearGradient id="sec-boca" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#85dddd" />
-          <stop offset="1" stopColor="#02a6a7" />
+          <stop offset="0" stopColor="#89a5c0" />
+          <stop offset="1" stopColor="#2d465f" />
         </linearGradient>
       </defs>
       <g className="aire">
@@ -173,17 +173,17 @@ function SecadoraSVG() {
         <path d="M8 46 q-14 3 -28 2 t-30 3" />
       </g>
       <path d="M86 60 l12 52 a7 7 0 0 0 7 5 h9 a6 6 0 0 0 6 -7 l-10 -50z" fill="url(#sec-mango)" />
-      <rect x="99" y="72" width="9" height="16" rx="4" transform="rotate(-13 103 80)" fill="#02a6a7" />
+      <rect x="99" y="72" width="9" height="16" rx="4" transform="rotate(-13 103 80)" fill="#2d465f" />
       <path d="M30 24 L92 14 a28 28 0 0 1 0 56 L30 60z" fill="url(#sec-cuerpo)" />
       <rect x="8" y="26" width="26" height="32" rx="6" fill="url(#sec-boca)" />
-      <rect x="8" y="26" width="5" height="32" rx="2.5" fill="#e5f7f7" />
-      <rect x="31" y="22" width="5" height="40" rx="2.5" fill="#02a6a7" />
-      <circle cx="106" cy="42" r="17" fill="#e5f7f7" />
-      <circle cx="106" cy="42" r="17" fill="none" stroke="#02a6a7" strokeWidth="3" />
+      <rect x="8" y="26" width="5" height="32" rx="2.5" fill="#edf2f7" />
+      <rect x="31" y="22" width="5" height="40" rx="2.5" fill="#2d465f" />
+      <circle cx="106" cy="42" r="17" fill="#edf2f7" />
+      <circle cx="106" cy="42" r="17" fill="none" stroke="#2d465f" strokeWidth="3" />
       <g className="aspas">
         <path d="M106 42 l0 -12 a12 12 0 0 1 9 4z M106 42 l12 0 a12 12 0 0 1 -4 9z M106 42 l0 12 a12 12 0 0 1 -9 -4z M106 42 l-12 0 a12 12 0 0 1 4 -9z" fill="#758282" opacity="0.8" />
       </g>
-      <circle cx="106" cy="42" r="3.5" fill="#018586" />
+      <circle cx="106" cy="42" r="3.5" fill="#203549" />
       <path d="M40 22 L90 15" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity="0.7" />
       <path d="M116 116 q10 6 4 14" fill="none" stroke="#cbd5d5" strokeWidth="3" strokeLinecap="round" />
     </svg>

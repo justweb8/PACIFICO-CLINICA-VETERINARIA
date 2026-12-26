@@ -1,20 +1,20 @@
 /* Paleta tomada del logo de Clínica Veterinaria Pacífico */
 :root {
-  --turquesa: #02a6a7;
-  --turquesa-osc: #018586;
-  --turquesa-claro: #85dddd;
-  --menta: #e5f7f7;
-  --crema: #f7fafa;
-  --plomo-claro: #e9efef;
-  --plomo-borde: #d3dddd;
-  --marino: #017d7e;
-  --marino-osc: #4b5757;
+  --turquesa: #2d465f;
+  --turquesa-osc: #203549;
+  --turquesa-claro: #7591a9;
+  --menta: #edf2f7;
+  --crema: #f7f9fc;
+  --plomo-claro: #eaedf2;
+  --plomo-borde: #d3dbe5;
+  --marino: #1c2e40;
+  --marino-osc: #223548;
   --blanco: #ffffff;
-  --texto: #4f5b5b;
-  --texto-suave: #758282;
+  --texto: #3f4b57;
+  --texto-suave: #697785;
   --rojo: #e5484d;
-  --sombra: 0 10px 30px -12px rgba(2, 110, 112, 0.16);
-  --sombra-alta: 0 24px 50px -18px rgba(75, 87, 87, 0.22);
+  --sombra: 0 10px 30px -12px rgba(45, 70, 95, 0.18);
+  --sombra-alta: 0 24px 50px -18px rgba(28, 46, 64, 0.24);
   --radio: 28px;
   --fuente: 'Fredoka Variable', 'Fredoka', system-ui, sans-serif;
   color-scheme: light;
@@ -632,9 +632,9 @@ textarea {
   bottom: -7%;
   height: 26%;
   border-radius: 50%;
-  background: radial-gradient(ellipse 50% 50% at 50% 42%, #fff 55%, #eaf8f8 100%);
+  background: radial-gradient(ellipse 50% 50% at 50% 42%, #fff 55%, #edf2f7 100%);
   box-shadow:
-    inset 0 -7px 0 #cdeaea,
+    inset 0 -7px 0 #cbd5e1,
     0 22px 34px -14px rgba(34, 46, 46, 0.45);
 }
 /* Sombra de contacto bajo las patas y el trasero: es lo que lo "asienta" en el piso. */
@@ -945,7 +945,7 @@ textarea {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: repeating-linear-gradient(45deg, #ebf9f9 0 14px, #daf2f2 14px 28px);
+  background: repeating-linear-gradient(45deg, #edf2f7 0 14px, #dfe7f0 14px 28px);
   color: var(--turquesa-osc);
   font-size: 14px;
   font-weight: 500;
@@ -1874,7 +1874,7 @@ textarea {
 }
 .btn-pronto {
   justify-content: center;
-  background: rgba(2, 166, 167, 0.14);
+  background: rgba(45, 70, 95, 0.14);
   color: var(--turquesa-osc);
   cursor: default;
   box-shadow: none;
@@ -1915,9 +1915,9 @@ textarea {
   display: inline-flex;
   align-items: center;
   text-decoration: none;
-  background: #eef9f7;
+  background: #eef3f8;
   color: var(--turquesa-osc);
-  border: 1.5px solid #bfe6e2;
+  border: 1.5px solid #c3d1e0;
   padding: 10px 20px;
   border-radius: 99px;
   font-weight: 700;
@@ -1943,7 +1943,7 @@ textarea {
   text-align: left;
   padding: 9px 16px;
   border-radius: 16px;
-  border: 1.5px solid #d5e5e4;
+  border: 1.5px solid #d3dbe5;
   background: #fff;
   color: var(--marino-osc);
   cursor: pointer;
@@ -1958,7 +1958,7 @@ textarea {
 }
 .sede-btn.on {
   border-color: var(--turquesa);
-  background: #eef9f7;
+  background: #eef3f8;
 }
 .sede-btn:disabled {
   opacity: 0.6;
@@ -2259,8 +2259,8 @@ textarea {
   padding: 12px 14px;
   margin-bottom: 16px;
   border-radius: 16px;
-  background: #eef9f7;
-  border: 1.5px solid #bfe6e2;
+  background: #eef3f8;
+  border: 1.5px solid #c3d1e0;
   color: var(--marino-osc);
 }
 .resumen-timer strong {
@@ -2283,7 +2283,7 @@ textarea {
   background: #fff;
   padding: 6px 12px;
   border-radius: 12px;
-  border: 1px solid #cce9e6;
+  border: 1px solid #cdd8e5;
   flex-shrink: 0;
 }
 .resumen-timer.urgente {
@@ -2309,7 +2309,7 @@ textarea {
   margin: 0 0 14px;
   padding: 5px 12px;
   border-radius: 99px;
-  background: #e6f6f4;
+  background: #e8eff6;
   color: var(--turquesa-osc);
   font-size: 13px;
   font-weight: 700;
@@ -2377,7 +2377,7 @@ textarea {
 }
 .radio-card.on {
   border-color: var(--turquesa);
-  background: #f0fbf9;
+  background: #eef3f8;
 }
 .radio-card strong {
   display: block;
@@ -2396,7 +2396,7 @@ textarea {
   padding: 18px;
   border-radius: 18px;
   background: var(--crema);
-  border: 1.5px solid #d5e5e4;
+  border: 1.5px solid #d3dbe5;
 }
 .checkout-pago-box h3 {
   margin: 0 0 6px;
@@ -2481,7 +2481,7 @@ textarea {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: #eef9f7;
+  background: #eef3f8;
   color: var(--turquesa-osc);
 }
 .pago-modal-icono.ok {
@@ -2492,7 +2492,7 @@ textarea {
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  border: 3.5px solid #cce9e6;
+  border: 3.5px solid #cdd8e5;
   border-top-color: var(--turquesa);
   animation: pago-giro 0.8s linear infinite;
 }
@@ -2521,9 +2521,9 @@ textarea {
   font-weight: 600;
 }
 .pago-pasos li.on {
-  background: #eef9f7;
+  background: #eef3f8;
   color: var(--marino-osc);
-  border: 1px solid #bfe6e2;
+  border: 1px solid #c3d1e0;
 }
 .pago-pasos li.ok {
   background: #ecfdf5;
@@ -2620,7 +2620,7 @@ textarea {
   gap: 18px;
   padding: 18px;
   border-radius: 18px;
-  background: #f0fbf9;
+  background: #eef3f8;
   border: 2px dashed var(--turquesa);
 }
 .pedido-qr-box img {
@@ -2672,8 +2672,8 @@ textarea {
   margin-bottom: 16px;
   padding: 16px 18px;
   border-radius: 18px;
-  border: 1.5px solid #bfe6e2;
-  background: #f0fbf9;
+  border: 1.5px solid #c3d1e0;
+  background: #eef3f8;
 }
 .pedido-comp-tipo {
   display: block;
@@ -2696,8 +2696,8 @@ textarea {
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  border: 1.5px solid #bfe6e2;
-  background: #f0fbf9;
+  border: 1.5px solid #c3d1e0;
+  background: #eef3f8;
 }
 .pedido-reciente h2 {
   margin: 6px 0 4px;
@@ -2788,8 +2788,8 @@ textarea {
 }
 .cita-srv.on {
   border-color: var(--turquesa);
-  background: #eef9f7;
-  box-shadow: 0 8px 20px -14px rgba(13, 148, 136, 0.45);
+  background: #eef3f8;
+  box-shadow: 0 8px 20px -14px rgba(45, 70, 95, 0.42);
 }
 .cita-srv:disabled {
   opacity: 0.65;
@@ -2822,7 +2822,7 @@ textarea {
   display: inline-block;
   padding: 3px 10px;
   border-radius: 99px;
-  background: #e6f6f4;
+  background: #e8eff6;
   color: var(--turquesa-osc);
   font-size: 12px;
   font-weight: 700;
@@ -3110,7 +3110,7 @@ textarea {
 .mapa-marco {
   position: relative;
   min-height: 380px;
-  background: #e8eef0 radial-gradient(circle at 50% 45%, rgba(2, 166, 167, 0.18), transparent 60%);
+  background: #e8eef4 radial-gradient(circle at 50% 45%, rgba(45, 70, 95, 0.18), transparent 60%);
 }
 .mapa-espera {
   position: absolute;

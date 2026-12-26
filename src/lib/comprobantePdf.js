@@ -1,6 +1,6 @@
 import QRCode from 'qrcode'
 
-const TEAL = [13, 148, 136]
+const TEAL = [45, 70, 95]
 const DARK = [15, 23, 42]
 const MUTED = [100, 116, 139]
 

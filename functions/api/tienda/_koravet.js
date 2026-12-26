@@ -111,7 +111,7 @@ export async function sendOrderEmail(env, requestUrl, runtime, order) {
 
   const html = `
   <div style="font-family:system-ui,Arial,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#1e293b">
-    <h2 style="margin:0 0 8px;color:#0d7377">¡${isPack ? 'Pack confirmado' : isBooking ? 'Cita confirmada' : 'Pedido confirmado'}! · ${order.order_code}</h2>
+    <h2 style="margin:0 0 8px;color:#203549">¡${isPack ? 'Pack confirmado' : isBooking ? 'Cita confirmada' : 'Pedido confirmado'}! · ${order.order_code}</h2>
     <p style="margin:0 0 16px;color:#475569">Hola <strong>${order.customer_name}</strong>, ${Number(order.total) > 0 ? 'recibimos tu pago' : 'registramos tu reserva'} en <strong>${runtime.clinic_name || 'Clínica Veterinaria'}</strong>.</p>
     <div style="background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:12px 16px;margin-bottom:16px">
       <strong style="color:#065f46">${
@@ -151,7 +151,7 @@ export async function sendOrderEmail(env, requestUrl, runtime, order) {
     ${order.notes ? `<p style="margin:0 0 12px"><strong>Detalle indicado:</strong> ${order.notes}</p>` : ''}
     <table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:14px">${itemsHtml}</table>
     <p style="margin:20px 0">
-      <a href="${trackUrl}" style="display:inline-block;background:#0d9488;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:999px;margin-right:8px;margin-bottom:8px">
+      <a href="${trackUrl}" style="display:inline-block;background:#2d465f;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:999px;margin-right:8px;margin-bottom:8px">
         ${isBooking ? 'Ver mi cita y código QR' : isPack ? 'Ver estado y QR de mi pack' : isDelivery ? 'Rastrear mi pedido en vivo' : 'Ver mi código QR de recojo'}
       </a>
       <a href="${pdfUrl}" style="display:inline-block;background:#0f172a;color:#fff;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:999px;margin-bottom:8px">

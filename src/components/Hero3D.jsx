@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 
-const COLORES = ['#ffffff', '#ffffff', '#edf2f2', '#cfd8d8', '#d2f5f5', '#9ee6e6']
+const COLORES = ['#ffffff', '#ffffff', '#edf2f7', '#cfd8e4', '#d8e3ef', '#7591a9']
 const TOTAL = 27
 
 // Una huellita: almohadilla grande + cuatro dedos, extruida con bisel para que se vea "inflada".
