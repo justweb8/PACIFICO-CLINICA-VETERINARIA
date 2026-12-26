@@ -48,7 +48,7 @@ export function Component() {
             inLanguage: 'es-PE',
             mainEntityOfPage: url,
             author: { '@type': 'Organization', name: `${clinica.nombre}, clínica veterinaria en ${clinica.distrito}`, url: c.sitio.url },
-            publisher: { '@id': `${c.sitio.url}/#clinica`, '@type': 'VeterinaryCare', name: clinica.nombre, logo: { '@type': 'ImageObject', url: `${c.sitio.url}/logo-icon.png` } },
+            publisher: { '@id': `${c.sitio.url}/#clinica`, '@type': 'VeterinaryCare', name: clinica.nombre, logo: { '@type': 'ImageObject', url: `${c.sitio.url}/logo-icon.png?v=2` } },
           },
         ]}
       />

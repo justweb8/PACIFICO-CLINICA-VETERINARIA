@@ -24,7 +24,7 @@ export default function ErrorRuta() {
 
   return (
     <main className="error-ruta">
-      <img src="/logo-icon.png" alt="" width="72" height="72" />
+      <img src="/logo-icon.png?v=2" alt="" width="72" height="72" />
       <h1>Un momento…</h1>
       <p>Hubo un problema al cargar esta página. Recárgala y vuelve a intentarlo.</p>
       <div className="error-ruta-btns">

@@ -8,7 +8,7 @@ export default function Seo({ titulo, tituloCompleto, descripcion, ruta = '/', s
   const titleFull = tituloCompleto || (titulo ? `${titulo} · ${clinica.nombre}` : `${clinica.nombre} · ${clinica.lema} en ${clinica.distrito}`)
   const desc = descripcion || clinica.descripcion
   const url = SITE_URL + ruta
-  const img = imagen ? SITE_URL + imagen : `${SITE_URL}/og.png`
+  const img = imagen ? SITE_URL + imagen : `${SITE_URL}/og.png?v=2`
   return (
     <Head>
       <title>{titleFull}</title>
@@ -62,8 +62,8 @@ export const schemaClinica = ({ clinica, servicios = [], sitio: { url: SITE_URL 
   alternateName: [`Clínica Veterinaria ${clinica.nombre}`, ...(clinica.otrosNombres || [])],
   description: clinica.descripcion,
   url: SITE_URL,
-  logo: `${SITE_URL}/logo-icon.png`,
-  image: `${SITE_URL}/og.png`,
+  logo: `${SITE_URL}/logo-icon.png?v=2`,
+  image: `${SITE_URL}/og.png?v=2`,
   telephone: `+51 ${clinica.telefono}`.replace('+51 +51', '+51'),
   email: clinica.email,
   priceRange: servicios.length

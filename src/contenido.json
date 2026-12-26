@@ -18,8 +18,8 @@
     "moneda": "S/",
     "desde": 2018,
     "calificacion": 4.8,
-    "logoIcono": "/logo-icon.png",
-    "logoTexto": "/logo-text.png",
+    "logoIcono": "/logo-icon.png?v=2",
+    "logoTexto": "/logo-text.png?v=2",
     "horario": [
       {
         "dias": "Lunes a sábado",
