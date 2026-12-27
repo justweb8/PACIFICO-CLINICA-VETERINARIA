@@ -347,14 +347,14 @@
       "precio": 45,
       "descripcion": "Armamos el calendario de vacunas según la edad y el estilo de vida de tu mascota, y te notificamos por WhatsApp cuando toque el siguiente refuerzo.",
       "incluye": [
-        "Revisión antes de vacunar",
+        "Exploración clínica antes de vacunar",
         "Vacuna polivalente",
         "Carnet de vacunación",
         "Recordatorio del refuerzo"
       ],
       "foto": "/img/serv-vacunacion.webp",
       "duracion": "15 a 20 minutos",
-      "frecuencia": "Cachorros: cada 3 a 4 semanas hasta las 16 semanas; adultos: refuerzo anual",
+      "frecuencia": "Cachorros: cada 2 semanas; adultos: refuerzo anual",
       "ideal": [
         "Cachorros y gatitos desde las 6 a 8 semanas",
         "Adultos que necesitan su refuerzo anual",
@@ -363,14 +363,13 @@
       ],
       "pasos": [
         "Revisamos que esté sano: con fiebre o diarrea no se vacuna.",
-        "Aplicamos la vacuna que le toca según su calendario.",
+        "Aplicamos la vacuna que le toca según la edad de la mascota.",
         "Lo observamos unos minutos para descartar reacciones.",
-        "Registramos la vacuna en su carnet y te avisamos del próximo refuerzo."
+        "Registramos la vacuna en su historia clínica y te notificamos por WhatsApp para su próximo refuerzo."
       ],
       "antes": [
         "Que esté desparasitado (idealmente una semana antes)",
-        "Trae su carnet de vacunación",
-        "No lo bañes 2 días antes ni 7 días después"
+        "Trae su carnet de vacunación"
       ],
       "faq": [
         {
