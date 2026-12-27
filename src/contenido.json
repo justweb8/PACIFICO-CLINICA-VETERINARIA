@@ -310,6 +310,7 @@
       "duracion": "30 minutos",
       "ideal": [
         "Chequeo anual de perros y gatos",
+        "Chequeo geriátrico de perros y gatos mayores de 6 años",
         "Cuando notas algo raro: no come, vomita, se rasca, cojea",
         "Mascotas recién adoptadas",
         "Segunda opinión de otro diagnóstico"
@@ -331,12 +332,12 @@
           "r": "Te recomendamos agendar para no esperar, pero también atendemos sin cita según disponibilidad."
         },
         {
-          "p": "¿La consulta incluye medicamentos?",
-          "r": "No. Los medicamentos o exámenes que hagan falta te los cotizamos antes de aplicarlos."
+          "p": "¿La consulta incluye exámenes y medicamentos?",
+          "r": "No. La consulta comprende la evaluación clínica del paciente. Los exámenes complementarios, medicamentos y procedimientos que el médico veterinario considere necesarios tendrán un costo adicional."
         }
       ],
       "seoTitulo": "Consulta veterinaria en Jaén para perros y gatos",
-      "seoDescripcion": "Consulta veterinaria en Jaén: revisión completa de tu perro o gato, diagnóstico claro y plan de tratamiento por escrito. Agenda en VetCan."
+      "seoDescripcion": "Consulta veterinaria en Jaén: revisión completa de tu perro o gato, diagnóstico claro y plan de tratamiento por escrito. Agenda en Clínica Veterinaria Pacífico."
     },
     {
       "slug": "vacunacion",
