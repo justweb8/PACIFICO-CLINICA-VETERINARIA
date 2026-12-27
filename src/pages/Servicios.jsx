@@ -42,7 +42,7 @@ export function TarjetaServicio({ s, titulo: Titulo = 'h2' }) {
         <Titulo>{s.nombre}</Titulo>
         <p>{s.corto}</p>
         <span className="serv-pie">
-          <span>desde {precio(s.precio)}</span>
+          <span>{s.precioFijo ? `Precio ${precio(s.precio)}` : `desde ${precio(s.precio)}`}</span>
           <span className="serv-ver">
             Ver detalles <Icon name="arrow" size={18} />
           </span>

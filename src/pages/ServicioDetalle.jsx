@@ -20,7 +20,7 @@ export function Component() {
     <>
       <Seo
         titulo={s.seoTitulo || `${s.nombre} en ${clinica.distrito}`}
-        descripcion={s.seoDescripcion || `${s.nombre} en ${clinica.nombre}, ${clinica.distrito}: ${s.corto} Desde ${precio(s.precio)}.`}
+        descripcion={s.seoDescripcion || `${s.nombre} en ${clinica.nombre}, ${clinica.distrito}: ${s.corto} ${s.precioFijo ? 'Precio' : 'Desde'} ${precio(s.precio)}.`}
         ruta={`/servicios/${s.slug}`}
         imagen={s.foto || undefined}
         schema={[
@@ -166,7 +166,7 @@ export function Component() {
           </div>
           <Reveal delay={120}>
             <Tilt className="precio-card">
-              <span>desde</span>
+              <span>{s.precioFijo ? 'Precio' : 'desde'}</span>
               <b>{precio(s.precio)}</b>
               <ul className="precio-datos">
                 {s.duracion && (
@@ -178,7 +178,7 @@ export function Component() {
                   <Icon name="check" size={18} /> {s.incluye.length} cosas incluidas
                 </li>
               </ul>
-              <p>El precio final depende del peso y la condición de tu mascota. Te lo confirmamos antes de empezar.</p>
+              <p>{s.precioFijo ? 'Precio fijo del servicio.' : 'El precio final depende del peso y la condición de tu mascota. Te lo confirmamos antes de empezar.'}</p>
               {/* Una urgencia no se agenda: se llama. */}
               {s.slug === 'urgencias' ? (
                 <>

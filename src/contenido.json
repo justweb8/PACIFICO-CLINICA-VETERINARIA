@@ -109,7 +109,7 @@
       {
         "icono": "steto",
         "titulo": "Médicos veterinarios colegiados",
-        "texto": "Medicina interna, cirugía, dermatología, felinos y urgencias, cada caso con el especialista indicado."
+        "texto": "Profesionales comprometidos con la salud de perros y gatos, brindando atención personalizada, experiencia clínica y tecnología médica avanzada para el bienestar de cada paciente."
       },
       {
         "icono": "micro",
@@ -119,7 +119,7 @@
       {
         "icono": "clock",
         "titulo": "Urgencias 24 h",
-        "texto": "Un veterinario de guardia todos los días del año, con quirófano y hospitalización listos."
+        "texto": "Atención médica inmediata las 24 horas del día, los 365 días del año, con profesionales capacitados, infraestructura especializada y tecnología médica avanzada para responder ante situaciones de emergencia."
       },
       {
         "icono": "heart",
@@ -227,7 +227,7 @@
     "seoDescripcion": "Clínica veterinaria en Jaén, Cajamarca: consulta, vacunas, cirugía y esterilización, rayos X, ecografía, laboratorio, urgencias 24 h y baño para perros y gatos."
   },
   "fundador": {
-    "nombre": "Dr. Elkin Pérez Olivos",
+    "nombre": "Dr. Elquin Pérez Olivos",
     "cargo": "Médico veterinario · Fundador y director médico",
     "foto": "/img/fundador.webp",
     "cita": "Nuestro compromiso es ofrecer una medicina veterinaria de excelencia, combinando experiencia profesional, tecnología médica de vanguardia y un trato humano para mejorar la calidad de vida de nuestros pacientes.",
@@ -297,6 +297,7 @@
       "nombre": "Consulta general",
       "corto": "Revisión completa de nariz a cola.",
       "precio": 25,
+      "precioFijo": true,
       "descripcion": "Una revisión física completa: temperatura, corazón, pulmones, piel, ojos, oídos, boca y abdomen. Te explicamos lo que encontramos y te damos un plan claro.",
       "incluye": [
         "Triaje médico",
@@ -306,8 +307,7 @@
         "Seguimiento por WhatsApp"
       ],
       "foto": "/img/serv-consulta.webp",
-      "duracion": "30 a 40 minutos",
-      "frecuencia": "Una vez al año; cada 6 meses desde los 7 años",
+      "duracion": "30 minutos",
       "ideal": [
         "Chequeo anual de perros y gatos",
         "Cuando notas algo raro: no come, vomita, se rasca, cojea",
@@ -1050,7 +1050,7 @@
       "estrellas": 5
     },
     {
-      "texto": "El Dr. Elkin operó a Rocky de una masa y nos mandaba fotos de cómo se recuperaba. Se nota que ama lo que hace.",
+      "texto": "El Dr. Elquin operó a Rocky de una masa y nos mandaba fotos de cómo se recuperaba. Se nota que ama lo que hace.",
       "autor": "Carla G.",
       "mascota": "Rocky, bulldog",
       "estrellas": 5
